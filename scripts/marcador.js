@@ -48,18 +48,59 @@
     animacionTV = requestAnimationFrame(actualizarReloj);
   }
 
+  function mostrarNotasEnTV(datos) {
+    const contenedor = document.getElementById("notasTV");
+    if (!contenedor) return;
+
+    if (!datos || !Array.isArray(datos.notas)) {
+      contenedor.replaceChildren();
+      contenedor.hidden = true;
+      return;
+    }
+
+    const titulo = document.createElement("div");
+    titulo.className = "notas-tv-titulo";
+    titulo.textContent = `Puntuaciones · Ronda ${Number(datos.ronda) || 1}`;
+
+    const lista = document.createElement("div");
+    lista.className = "notas-tv-lista";
+    datos.notas.forEach((dato, indice) => {
+      const juez = Number(dato?.juez) || indice + 1;
+      const nota = Number.isInteger(dato?.nota) && dato.nota >= 0 && dato.nota <= 100
+        ? String(dato.nota)
+        : "—";
+      const celda = document.createElement("div");
+      celda.className = "nota-tv";
+      celda.textContent = `Juez ${juez}: ${nota}`;
+      lista.append(celda);
+    });
+
+    contenedor.replaceChildren(titulo, lista);
+    contenedor.hidden = false;
+  }
+
   function manejarComando(comando) {
     if (!comando || typeof comando !== "object") return;
     const display = document.getElementById("displayTV");
     const formaDisplay = document.getElementById("nombreFormaTV");
+    const competidorDisplay = document.getElementById("nombreCompetidor");
+
+    if (comando.accion === "NOTAS_REVELADAS") {
+      mostrarNotasEnTV(comando);
+      return;
+    }
 
     limiteMs = Number(comando.limite) || 0;
+    if (competidorDisplay) {
+      competidorDisplay.innerText = comando.nombreCompetidor?.trim() || "-";
+    }
 
     if (comando.accion === "INICIAR" || comando.accion === "ESTADO") {
       tiempoInicio = Number(comando.timestamp) || Date.now();
       tiempoAcumulado = Number(comando.tiempoAcumulado) || 0;
       enMarcha = comando.accion === "INICIAR" || comando.enMarcha === true;
       if (formaDisplay) formaDisplay.innerText = comando.nombreForma || "-";
+      if (comando.accion === "ESTADO") mostrarNotasEnTV(comando.notasReveladas);
 
       if (animacionTV) cancelAnimationFrame(animacionTV);
       if (enMarcha) {
@@ -95,6 +136,7 @@
       if (formaDisplay) {
         formaDisplay.innerText = comando.nombreForma || "-";
       }
+      mostrarNotasEnTV(null);
     }
   }
 

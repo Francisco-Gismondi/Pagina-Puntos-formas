@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#104892" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="stylesheet" href="../styles/styles.css" />
+    <title>Votación de Jueces - Taekwondo</title>
+    <script>
+      try {
+        if (localStorage.getItem("torneo-tema") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (error) {}
+    </script>
+    <script data-peerjs data-src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+  </head>
+  <body class="pagina-juez">
+    <main class="juez-panel">
+      <header class="juez-encabezado">
+        <h1>Votación de Jueces</h1>
+        <p>Planilla de Puntuación - Formas</p>
+      </header>
+
+      <section id="juezConexion" class="juez-seccion">
+        <label for="juezSala">Código de Mesa</label>
+        <input id="juezSala" type="text" inputmode="text" autocomplete="off" maxlength="24" placeholder="TKD-XXXXXX" />
+
+        <fieldset class="juez-puestos">
+          <legend>Tu puesto</legend>
+          <div class="juez-puestos-botones">
+            <button type="button" data-juez="1" aria-pressed="false">Juez 1</button>
+            <button type="button" data-juez="2" aria-pressed="false">Juez 2</button>
+            <button type="button" data-juez="3" aria-pressed="false">Juez 3</button>
+            <button type="button" data-juez="4" aria-pressed="false">Juez 4</button>
+            <button type="button" data-juez="5" aria-pressed="false">Juez 5</button>
+          </div>
+        </fieldset>
+
+        <button id="btnJuezConectar" class="juez-boton-principal" type="button">Conectar</button>
+        <p id="juezEstadoConexion" class="juez-estado" role="status" aria-live="polite">Desconectado</p>
+      </section>
+
+      <section id="juezPuntuacion" class="juez-seccion" hidden>
+        <p class="juez-identidad" id="juezPuestoActivo"></p>
+        <p class="juez-competidor" id="juezCompetidor">Esperando que la mesa habilite una ronda</p>
+
+        <!-- Selector de modo -->
+        <div class="juez-tabs" role="tablist">
+          <button type="button" id="tabModoOficial" class="juez-tab activo" role="tab" aria-selected="true">
+            Oficial ITF (80 + 20)
+          </button>
+          <button type="button" id="tabModoDirecto" class="juez-tab" role="tab" aria-selected="false">
+            Directo (0 - 100)
+          </button>
+        </div>
+
+        <!-- MODO OFICIAL ITF 2026 (Art. 8.4 y 8.6) -->
+        <div id="panelModoOficial" class="juez-oficial">
+          <!-- Bloque 1: Técnicas (80 pts) -->
+          <div class="juez-bloque">
+            <div class="juez-bloque-cabecera">
+              <div>
+                <strong>1. Técnicas (En vivo)</strong>
+                <small>Diagrama, postura, manos/pies, vista, ritmo, equilibrio</small>
+              </div>
+              <span class="juez-bloque-puntaje"><span id="juezValTecnica">80</span>/80</span>
+            </div>
+            <div class="juez-bloque-acciones">
+              <button type="button" id="btnTecnicaMenos1" class="juez-btn-restar">−1 Error</button>
+              <button type="button" id="btnTecnicaMas1" class="juez-btn-sumar">+1</button>
+              <button type="button" id="btnTecnicaReset" class="juez-btn-sumar">80</button>
+            </div>
+          </div>
+
+          <!-- Bloque 2: Poder / Energía (20 pts) -->
+          <div class="juez-bloque">
+            <div class="juez-bloque-cabecera">
+              <div>
+                <strong>2. Poder / Energía (Al finalizar)</strong>
+                <small>Fuerza reacción, concentración, masa, respiración, velocidad</small>
+              </div>
+              <span class="juez-bloque-puntaje"><span id="juezValPoder">20</span>/20</span>
+            </div>
+            <div class="juez-bloque-acciones-poder">
+              <button type="button" class="juez-btn-restar" data-poder="-1">−1</button>
+              <button type="button" class="juez-btn-restar" data-poder="-2">−2</button>
+              <button type="button" class="juez-btn-restar" data-poder="-3">−3</button>
+              <button type="button" class="juez-btn-restar" data-poder="-4">−4</button>
+              <button type="button" id="btnPoderMas1" class="juez-btn-sumar">+1</button>
+            </div>
+          </div>
+
+          <!-- Anulación por salto o agregado de movimiento (Art. 8.6.6) -->
+          <button type="button" id="btnJuezCeroSecuencia" class="juez-btn-cero">
+            Salto / Agregado de Movimiento (0 pts)
+          </button>
+        </div>
+
+        <!-- MODO DIRECTO (Tus controles actuales intactos) -->
+        <div id="panelModoDirecto" hidden>
+          <label class="juez-etiqueta-nota" for="juezNota">Tu puntuación</label>
+          <div class="juez-control-nota">
+            <button type="button" data-ajuste="-5" aria-label="Restar 5">−5</button>
+            <button type="button" data-ajuste="-1" aria-label="Restar 1">−1</button>
+            <input id="juezNota" type="number" inputmode="numeric" min="0" max="100" step="1" value="100" aria-label="Puntuación de 0 a 100" />
+            <button type="button" data-ajuste="1" aria-label="Sumar 1">+1</button>
+            <button type="button" data-ajuste="5" aria-label="Sumar 5">+5</button>
+          </div>
+        </div>
+
+        <!-- Total calculado en vivo -->
+        <div class="juez-total-box">
+          <span>Puntuación Total</span>
+          <strong id="juezTotalDisplay">100</strong>
+        </div>
+
+        <button id="btnJuezEnviar" class="juez-boton-principal" type="button" disabled>Enviar Puntuación</button>
+        <p id="juezEstadoVoto" class="juez-estado" role="status" aria-live="polite">Esperando votación</p>
+        <button id="btnJuezDesconectar" class="juez-boton-secundario" type="button">Cambiar de mesa</button>
+      </section>
+    </main>
+    <script src="../scripts/inicializacion.js" data-service-worker="../sw.js"></script>
+    <script src="../scripts/juez.js"></script>
+  </body>
+</html>

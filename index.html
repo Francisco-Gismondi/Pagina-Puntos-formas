@@ -45,32 +45,91 @@
 
       <main class="contenido-principal">
         <section class="contenedor" aria-label="Planilla de torneo">
-          <div class="controles-superiores ocultar-en-pdf">
-            <div class="grupo-botones grupo-botones-principales">
-              <button id="btnAgregarCompetidor" class="btn-agregar"><i class="fas fa-user-plus"></i> Agregar Competidor</button>
-              <button id="btnCalcularPodio" class="btn-podio"><i class="fas fa-trophy"></i> Calcular Podio</button>
+          <!-- NUEVO -->
+          <div class="controles-superiores ocultar-en-pdf top-panel">
+            <!-- NUEVO -->
+            <div class="top-action-row">
+              <div class="grupo-botones grupo-botones-principales top-primary-actions">
+                <button id="btnAgregarCompetidor" class="btn-agregar"><i class="fas fa-user-plus"></i> Agregar Competidor</button>
+                <button id="btnCalcularPodio" class="btn-podio"><i class="fas fa-trophy"></i> Calcular Podio</button>
+              </div>
+              <div class="top-secondary-actions">
+                <details class="top-more-actions">
+                  <summary class="top-more-summary">Más acciones <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+                  <div class="grupo-botones-cuadrado top-more-menu">
+                    <button id="btnNuevaLlave" class="btn-nueva-llave"><i class="fas fa-external-link-alt"></i> Abrir Nueva Llave</button>
+                    <button id="btnExportarExcel" class="btn-excel"><i class="fas fa-file-excel"></i> Exportar a Excel</button>
+                    <button id="btnExportarPDF" class="btn-pdf"><i class="fas fa-file-pdf"></i> Exportar a PDF</button>
+                  </div>
+                </details>
+                <button id="btnReiniciarPlanilla" class="btn-reiniciar top-reset-button"><i class="fas fa-sync-alt"></i> Reiniciar Plantilla</button>
+              </div>
             </div>
-            <div class="cronometro-widget" aria-label="Controles del cronómetro">
-              <span id="formaCronometro" class="forma-cronometro" aria-live="polite">Sin forma</span>
-              <span id="displayCronometroPC" class="display-cronometro">00:00:000</span>
-              <button id="btnCronoPlay" class="btn-cronometro btn-cronometro-play" title="Iniciar" aria-label="Iniciar cronómetro">
-                <i class="fas fa-play"></i>
-              </button>
-              <button id="btnCronoPausa" class="btn-cronometro btn-cronometro-pausa" title="Pausar" aria-label="Pausar cronómetro">
-                <i class="fas fa-pause"></i>
-              </button>
-              <button id="btnCronoReset" class="btn-cronometro btn-cronometro-reset" title="Reiniciar" aria-label="Reiniciar cronómetro">
-                <i class="fas fa-stop"></i>
-              </button>
-              <button id="btnAbrirTV" class="btn-cronometro btn-cronometro-tv" title="Abrir Monitor" aria-label="Abrir monitor de TV">
-                <i class="fas fa-tv"></i>
-              </button>
-            </div>
-            <div class="grupo-botones-cuadrado">
-              <button id="btnNuevaLlave" class="btn-nueva-llave"><i class="fas fa-external-link-alt"></i> Abrir Nueva Llave</button>
-              <button id="btnExportarExcel" class="btn-excel"><i class="fas fa-file-excel"></i> Exportar a Excel</button>
-              <button id="btnExportarPDF" class="btn-pdf"><i class="fas fa-file-pdf"></i> Exportar a PDF</button>
-              <button id="btnReiniciarPlanilla" class="btn-reiniciar"><i class="fas fa-sync-alt"></i> Reiniciar Plantilla</button>
+            <!-- NUEVO -->
+            <div class="top-live-row">
+              <div class="cronometro-widget top-clock" aria-label="Controles del cronómetro">
+                <span id="formaCronometro" class="forma-cronometro" aria-live="polite">Sin forma</span>
+                <span id="displayCronometroPC" class="display-cronometro">00:00:000</span>
+                <button id="btnCronoPlay" class="btn-cronometro btn-cronometro-play" title="Iniciar" aria-label="Iniciar cronómetro">
+                  <i class="fas fa-play"></i>
+                </button>
+                <button id="btnCronoPausa" class="btn-cronometro btn-cronometro-pausa" title="Pausar" aria-label="Pausar cronómetro">
+                  <i class="fas fa-pause"></i>
+                </button>
+                <button id="btnCronoReset" class="btn-cronometro btn-cronometro-reset" title="Reiniciar" aria-label="Reiniciar cronómetro">
+                  <i class="fas fa-stop"></i>
+                </button>
+                <button id="btnAbrirTV" class="btn-cronometro btn-cronometro-tv" title="Abrir Monitor" aria-label="Abrir monitor de TV">
+                  <i class="fas fa-tv"></i>
+                </button>
+              </div>
+              <!-- NUEVO -->
+              <details class="top-remote-panel top-remote-disclosure">
+                <summary class="top-remote-summary">
+                  <strong>Jueces remotos</strong>
+                  <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </summary>
+                <section class="panel-jueces ocultar-en-pdf" aria-label="Panel de jueces remotos">
+                  <div class="panel-jueces-cabecera">
+                    <span id="redEstado" role="status" aria-live="polite">Iniciando...</span>
+                  </div>
+                  <div class="panel-jueces-sala">
+                    <label for="redCodigoSala">Sala</label>
+                    <input id="redCodigoSala" type="text" readonly aria-label="Código de sala de jueces" />
+                    <button id="btnCopiarEnlaceJueces" type="button">Copiar enlace</button>
+                    <button id="btnMostrarQrJueces" type="button" aria-expanded="false" aria-controls="redQrPanel">Mostrar QR</button>
+                  </div>
+                  <div id="redQrPanel" class="panel-jueces-qr" hidden>
+                    <div id="redQr" role="img" aria-label="Código QR para abrir la vista de juez"></div>
+                    <a id="linkQrJueces" href="./pages/juez.html" target="_blank" rel="noopener noreferrer">Abrir vista de juez</a>
+                  </div>
+                  <div class="panel-jueces-conexion">
+                    <button id="btnConectarMesa" type="button">Conectar Mesa</button>
+                  </div>
+                  <div class="indicadores-jueces" aria-label="Estado de conexión de jueces">
+                    <span id="redJuez1" class="indicador-juez" data-estado="desconectado">1</span>
+                    <span id="redJuez2" class="indicador-juez" data-estado="desconectado">2</span>
+                    <span id="redJuez3" class="indicador-juez" data-estado="desconectado">3</span>
+                    <span id="redJuez4" class="indicador-juez" data-estado="desconectado">4</span>
+                    <span id="redJuez5" class="indicador-juez" data-estado="desconectado">5</span>
+                  </div>
+                  <div class="panel-jueces-votacion">
+                    <label for="redCompetidor">Competidor</label>
+                    <select id="redCompetidor"></select>
+                    <label for="redRonda">Ronda</label>
+                    <select id="redRonda">
+                      <option value="1">1ra forma</option>
+                      <option value="2">2da forma</option>
+                      <option value="3">Desempate</option>
+                    </select>
+                    <p id="redFormaActiva" class="forma-activa-jueces" aria-live="polite">Forma activa: —</p>
+                    <button id="btnHabilitarVotacion" type="button" aria-pressed="false" disabled>Habilitar Votación</button>
+                    <button id="btnRevelarNotas" type="button" disabled>Revelar Notas</button>
+                    <!-- NUEVO -->
+                    <p class="top-remote-help">Disponible cuando todos los jueces conectados hayan puntuado</p>
+                  </div>
+                </section>
+              </details>
             </div>
           </div>
 
@@ -155,7 +214,7 @@
         <p>
           Desarrollado por
           <a href="https://github.com/Francisco-Gismondi" target="_blank" rel="noopener noreferrer">
-            <strong>Fran_Gis</strong>
+            <strong>Francisco Gismondi</strong>
           </a>
         </p>
       </footer>
@@ -168,6 +227,15 @@
             <i class="fas fa-times" aria-hidden="true"></i>
           </button>
         </div>
+        <a
+          id="linkVistaJuez"
+          class="enlace-vista-juez"
+          href="./pages/juez.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i class="fas fa-mobile-alt" aria-hidden="true"></i> Vista de juez
+        </a>
         <label class="switch">
           <input type="checkbox" id="miSwitch" />
           <span class="slider"></span>
@@ -187,6 +255,9 @@
     <script src="./scripts/podio.js"></script>
     <script src="./scripts/cronometro.js"></script>
     <script src="./scripts/inicializacion.js" data-service-worker="./sw.js"></script>
+    <script data-peerjs data-src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+    <script data-qrcode data-src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="./scripts/red-jueces.js"></script>
     <script src="./scripts/app.js"></script>
   </body>
 </html>

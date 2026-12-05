@@ -10,6 +10,9 @@
   let enMarcha = false;
   let limiteActualMs = 0;
   let formaActual = "-";
+  let nombreCompetidorActual = "-";
+  let idCompetidorActual = null;
+  let notasTVActuales = null;
   let animacionPC = null;
 
   function obtenerLimiteMs(nombreForma) {
@@ -40,6 +43,7 @@
     const comando = {
       accion: accion,
       nombreForma: formaActual,
+      nombreCompetidor: nombreCompetidorActual,
       limite: limiteActualMs,
       tiempoAcumulado: tiempoAcumulado,
       timestamp: Date.now(),
@@ -51,11 +55,29 @@
     canalTv?.postMessage({
       accion: "ESTADO",
       nombreForma: formaActual,
+      nombreCompetidor: nombreCompetidorActual,
       limite: limiteActualMs,
       tiempoAcumulado,
       timestamp: tiempoInicio,
       enMarcha,
+      notasReveladas: notasTVActuales,
     });
+  }
+
+  function mostrarNotasEnTV(datos) {
+    if (!Array.isArray(datos?.notas)) return false;
+
+    notasTVActuales = {
+      nombreCompetidor: datos.nombreCompetidor || nombreCompetidorActual,
+      nombreForma: datos.nombreForma || formaActual,
+      ronda: Number(datos.ronda) || 1,
+      notas: datos.notas,
+    };
+    canalTv?.postMessage({
+      accion: "NOTAS_REVELADAS",
+      ...notasTVActuales,
+    });
+    return !!canalTv;
   }
 
   function buclePC() {
@@ -110,11 +132,27 @@
     el.title = el.textContent;
   }
 
-  function reiniciar(nombreForma = null) {
+  function actualizarCompetidor(nombreCompetidor, idCompetidor = null) {
+    if (idCompetidor === null || idCompetidor !== idCompetidorActual) return;
+
+    nombreCompetidorActual = nombreCompetidor?.trim() || "-";
+    emitirEstadoATV();
+  }
+
+  function reiniciar(nombreForma = null, nombreCompetidor = null, idCompetidor = null) {
     pausar();
     tiempoInicio = 0;
     tiempoAcumulado = 0;
     enMarcha = false;
+    notasTVActuales = null;
+
+    if (nombreForma && nombreForma !== "-" && nombreCompetidor) {
+      nombreCompetidorActual = nombreCompetidor.trim();
+      idCompetidorActual = idCompetidor;
+    } else {
+      nombreCompetidorActual = "-";
+      idCompetidorActual = null;
+    }
 
     if (nombreForma && nombreForma !== "-") {
       formaActual = nombreForma;
@@ -147,5 +185,14 @@
     if (event.data?.accion === "SOLICITAR_ESTADO") emitirEstadoATV();
   });
 
-  window.TorneoCronometro = { iniciar, pausar, alternar, reiniciar, abrirTV, estaEnUso };
+  window.TorneoCronometro = {
+    iniciar,
+    pausar,
+    alternar,
+    reiniciar,
+    actualizarCompetidor,
+    mostrarNotasEnTV,
+    abrirTV,
+    estaEnUso,
+  };
 })();

@@ -996,12 +996,64 @@
     overflow-wrap: anywhere;
   }
 
+  #nombreCompetidor {
+    max-width: 80vw;
+    font-size: clamp(1rem, 4vw, 4rem);
+    color: #ffffff;
+    margin-bottom: 8px;
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
   #displayTV {
     max-width: 96vw;
     font-size: clamp(3rem, 14vw, 10rem);
     font-weight: bold;
     line-height: 1;
     white-space: nowrap;
+  }
+
+  .notas-tv {
+    display: grid;
+    justify-items: center;
+    gap: clamp(8px, 1.5vh, 18px);
+    width: 94vw;
+    margin-top: clamp(12px, 2vh, 24px);
+  }
+
+  .notas-tv[hidden] {
+    display: none;
+  }
+
+  .notas-tv-titulo {
+    color: #ffff00;
+    font-size: clamp(1.1rem, 2.8vw, 2rem);
+    text-align: center;
+  }
+
+  .notas-tv-lista {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(4px, 1vw, 12px);
+    width: 100%;
+  }
+
+  .nota-tv {
+    padding: clamp(6px, 1.2vw, 14px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: clamp(0.75rem, 2vw, 1.5rem);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    .notas-tv-lista {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   .tiempo-agotado {
@@ -1205,6 +1257,79 @@
       margin: 0;
       padding: 10px 14px;
       display: inline-flex;
+    }
+  }
+
+  @layer componentes {
+    .panel-jueces-sala {
+      flex-wrap: wrap;
+    }
+
+    .panel-jueces-sala button {
+      flex: 1 1 96px;
+    }
+
+    .panel-jueces-qr {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-panel);
+      background: #fff;
+      color: #202124;
+    }
+
+    .panel-jueces-qr[hidden] {
+      display: none;
+    }
+
+    #redQr {
+      display: grid;
+      place-items: center;
+      min-width: 192px;
+      min-height: 192px;
+    }
+
+    #redQr img,
+    #redQr canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .panel-configuracion .enlace-vista-juez {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      margin-top: 16px;
+      padding: 8px 12px;
+      border: 1px solid var(--color-principal);
+      border-radius: var(--radio-redondo);
+      background: var(--color-principal-suave);
+      color: var(--color-principal);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .panel-configuracion .enlace-vista-juez:hover,
+    .panel-configuracion .enlace-vista-juez:focus-visible {
+      background: var(--color-principal);
+      color: #fff;
+    }
+
+    :root[data-theme="dark"] .panel-configuracion .enlace-vista-juez {
+      background: #1d3554;
+      color: #d7e5ff;
+    }
+
+    :root[data-theme="dark"] .panel-configuracion .enlace-vista-juez:hover,
+    :root[data-theme="dark"] .panel-configuracion .enlace-vista-juez:focus-visible {
+      background: var(--color-principal);
+      color: #fff;
     }
   }
 
@@ -1597,5 +1722,946 @@
   :root[data-theme="dark"] .manual-page .caso-estudio {
     background: linear-gradient(135deg, rgba(23, 162, 184, 0.14), rgba(255, 255, 255, 0.02));
     box-shadow: none;
+  }
+}
+
+@layer componentes {
+  .panel-jueces {
+    display: grid;
+    flex: 1 1 280px;
+    gap: 8px;
+    min-width: 250px;
+    padding: 10px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-panel);
+    background: var(--color-superficie);
+    color: var(--color-texto);
+  }
+
+  .panel-jueces-cabecera,
+  .panel-jueces-sala,
+  .panel-jueces-conexion,
+  .indicadores-jueces,
+  .panel-jueces-votacion {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .panel-jueces-cabecera {
+    justify-content: space-between;
+    font-size: var(--tamano-texto-sm);
+  }
+
+  .panel-jueces-cabecera span {
+    color: var(--color-texto-secundario);
+    font-size: var(--tamano-texto-xs);
+  }
+
+  .panel-jueces-sala label,
+  .panel-jueces-votacion label {
+    flex: 0 0 auto;
+    color: var(--color-texto-secundario);
+    font-size: var(--tamano-texto-xs);
+  }
+
+  .panel-jueces-sala input,
+  .panel-jueces-votacion select {
+    min-width: 0;
+    min-height: 38px;
+    padding: 5px;
+    font-size: var(--tamano-texto-xs);
+  }
+
+  .panel-jueces-sala input {
+    flex: 1 1 75px;
+    color: var(--color-principal);
+    font-weight: 700;
+  }
+
+  .panel-jueces-sala button,
+  .panel-jueces-votacion button,
+  .panel-jueces-conexion button {
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: var(--tamano-texto-xs);
+  }
+
+  .indicadores-jueces {
+    justify-content: center;
+  }
+
+  .indicador-juez {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #777;
+    color: #fff;
+    font-size: var(--tamano-texto-xs);
+    font-weight: 700;
+  }
+
+  .indicador-juez[data-estado="conectado"] {
+    background: #1769aa;
+  }
+
+  .indicador-juez[data-estado="voto"] {
+    background: var(--color-exito);
+  }
+
+  .panel-jueces-votacion {
+    flex-wrap: wrap;
+  }
+
+  .panel-jueces-conexion button {
+    width: 100%;
+  }
+
+  .panel-jueces-votacion select {
+    flex: 1 1 100px;
+  }
+
+  .panel-jueces-votacion button {
+    flex: 1 1 110px;
+  }
+
+  .forma-activa-jueces {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--color-principal);
+    font-size: var(--tamano-texto-xs);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .pagina-juez {
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    background: var(--color-fondo);
+    color: var(--color-texto);
+  }
+
+  .juez-panel {
+    display: grid;
+    gap: 18px;
+    width: min(100%, 560px);
+    box-sizing: border-box;
+    padding: clamp(18px, 5vw, 32px);
+    border: 1px solid var(--color-borde);
+    border-radius: 14px;
+    background: var(--color-superficie);
+    box-shadow: var(--sombra-panel);
+  }
+
+  .juez-encabezado {
+    text-align: center;
+  }
+
+  .juez-encabezado h1 {
+    margin: 0;
+    color: var(--color-principal);
+    font-size: clamp(1.8rem, 7vw, 2.6rem);
+  }
+
+  .juez-encabezado p,
+  .juez-identidad,
+  .juez-estado {
+    color: var(--color-texto-secundario);
+  }
+
+  .juez-seccion {
+    display: grid;
+    gap: 14px;
+  }
+
+  .juez-seccion[hidden] {
+    display: none;
+  }
+
+  .juez-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .juez-tab {
+    min-width: 0;
+    padding: 10px;
+    border-color: var(--color-borde);
+    background: var(--color-superficie-suave);
+    color: var(--color-texto);
+  }
+
+  .juez-tab.activo {
+    border-color: var(--color-principal);
+    background: var(--color-principal);
+    color: #fff;
+  }
+
+  .juez-oficial {
+    display: grid;
+    gap: 14px;
+  }
+
+  .juez-oficial[hidden] {
+    display: none;
+  }
+
+  .juez-bloque {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-panel);
+    background: var(--color-superficie-suave);
+  }
+
+  .juez-bloque-cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .juez-bloque-cabecera small {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-texto-secundario);
+    line-height: 1.4;
+  }
+
+  .juez-bloque-puntaje {
+    flex: 0 0 auto;
+    color: var(--color-principal);
+    font-family: var(--fuente-numeros);
+    font-weight: 700;
+  }
+
+  .juez-bloque-acciones,
+  .juez-bloque-acciones-poder {
+    display: grid;
+    gap: 10px;
+  }
+
+  .juez-bloque-acciones {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .juez-bloque-acciones-poder {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .juez-bloque-acciones button,
+  .juez-bloque-acciones-poder button {
+    min-width: 0;
+    min-height: 54px;
+    padding: 8px;
+  }
+
+  .juez-btn-restar {
+    border-color: #b3261e;
+    background: #d93025;
+    color: #fff;
+  }
+
+  .juez-bloque-acciones-poder [data-poder="-1"] {
+    border-color: #c28a00;
+    background: var(--color-advertencia);
+    color: #202124;
+  }
+
+  .juez-bloque-acciones-poder [data-poder="-2"] {
+    border-color: #c65d00;
+    background: #f29900;
+    color: #202124;
+  }
+
+  .juez-bloque-acciones-poder [data-poder="-3"] {
+    border-color: #b3261e;
+    background: #d93025;
+    color: #fff;
+  }
+
+  .juez-bloque-acciones-poder [data-poder="-4"] {
+    border-color: #8c1d18;
+    background: #a50e0e;
+    color: #fff;
+  }
+
+  .juez-btn-sumar {
+    border-color: #188038;
+    background: var(--color-exito);
+    color: #fff;
+  }
+
+  #btnTecnicaReset {
+    border-color: var(--color-principal);
+    background: var(--color-principal);
+    color: #fff;
+  }
+
+  .juez-btn-cero {
+    width: 100%;
+    min-height: 58px;
+    border-color: #8c1d18;
+    background: #a50e0e;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .juez-puestos {
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-panel);
+  }
+
+  .juez-puestos-botones {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .juez-puestos-botones button,
+  .juez-control-nota button {
+    min-width: 0;
+    padding: 8px 4px;
+    background: var(--color-superficie-suave);
+    color: var(--color-texto);
+    border-color: var(--color-borde);
+  }
+
+  .juez-puestos-botones button[aria-pressed="true"] {
+    background: var(--color-principal);
+    color: #fff;
+  }
+
+  .juez-boton-principal {
+    width: 100%;
+    min-height: 58px;
+    background: var(--color-principal);
+    color: #fff;
+    font-size: 1.1rem;
+  }
+
+  .juez-boton-principal:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .juez-estado,
+  .juez-identidad,
+  .juez-competidor {
+    margin: 0;
+    text-align: center;
+  }
+
+  .juez-competidor {
+    min-height: 2.8em;
+    font-size: clamp(1.15rem, 5vw, 1.5rem);
+    font-weight: 700;
+  }
+
+  .juez-etiqueta-nota {
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .juez-control-nota {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(42px, 1fr)) minmax(90px, 1.8fr) repeat(2, minmax(42px, 1fr));
+    gap: 6px;
+  }
+
+  .juez-control-nota input {
+    min-width: 0;
+    min-height: 68px;
+    padding: 4px;
+    font-size: clamp(2rem, 12vw, 3.2rem);
+    font-weight: 700;
+  }
+
+  .juez-control-nota button {
+    min-height: 54px;
+    font-size: 1rem;
+  }
+
+  .juez-boton-secundario {
+    width: 100%;
+    background: transparent;
+    border-color: var(--color-borde);
+    color: var(--color-texto-secundario);
+  }
+
+  :root[data-theme="dark"] .panel-jueces,
+  :root[data-theme="dark"] .juez-panel {
+    background: var(--color-superficie);
+    color: var(--color-texto);
+  }
+
+  :root[data-theme="dark"] .juez-puestos-botones button,
+  :root[data-theme="dark"] .juez-control-nota button {
+    background: #30343a;
+    color: var(--color-texto);
+    border-color: var(--color-borde);
+  }
+
+  :root[data-theme="dark"] .juez-puestos-botones button[aria-pressed="true"] {
+    background: var(--color-principal);
+    color: #fff;
+  }
+
+  :root[data-theme="dark"] .juez-tab:not(.activo),
+  :root[data-theme="dark"] .juez-bloque {
+    background: #30343a;
+    color: var(--color-texto);
+  }
+}
+
+@layer responsive {
+  @media (max-width: 768px) {
+    .panel-jueces {
+      flex-basis: 100%;
+    }
+
+    .panel-jueces-votacion {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .panel-jueces-votacion button {
+      grid-column: span 2;
+    }
+
+    .juez-panel {
+      gap: 14px;
+      border-radius: 10px;
+    }
+  }
+
+  /* ==========================================================================
+     TOP PANEL · layout (reemplaza el bloque anterior)
+     Solo estructura y espaciado. No se modifica la paleta de colores.
+     Está en la capa "responsive" (la más fuerte) para ganarle a las reglas
+     viejas de .cronometro-widget / .grupo-botones.
+     ========================================================================== */
+  .top-panel {
+    --top-live-height: 60px;
+
+    display: grid;
+    /* Causa del bug: .controles-superiores trae justify-content: space-between,
+       y eso hacía que la columna del grid se encogiera al ancho del contenido. */
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    align-content: start;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+
+  /* Fila 1 · barra de acciones */
+  .top-panel .top-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+  }
+
+  .top-panel .top-primary-actions {
+    display: flex;
+    flex-direction: row; /* anula .grupo-botones { flex-direction: column } de tablet */
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+  }
+
+  .top-panel .top-secondary-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 16px;
+    width: auto;
+    margin-left: auto;
+  }
+
+  /* Botones de la barra: misma altura, misma tipografía */
+  .top-panel .top-primary-actions > button,
+  .top-panel .top-secondary-actions > button,
+  .top-panel .top-more-summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .top-panel .top-primary-actions .btn-agregar,
+  .top-panel .top-primary-actions .btn-podio {
+    position: static;
+    min-width: 180px;
+    max-width: none;
+    height: auto;
+    border: 1px solid transparent;
+    border-radius: var(--radio-redondo);
+    box-shadow: none;
+    z-index: auto;
+  }
+
+  .top-panel .top-primary-actions .btn-agregar {
+    color: #000;
+  }
+
+  /* Podio: amarillo sólido en claro (el contorno amarillo sobre blanco no se lee) */
+  .top-panel .top-primary-actions .btn-podio {
+    border-color: var(--color-advertencia);
+    background: var(--color-advertencia);
+    color: #212529;
+  }
+
+  .top-panel .top-primary-actions .btn-podio:hover,
+  .top-panel .top-primary-actions .btn-podio:focus-visible {
+    background: #e0a800;
+    border-color: #e0a800;
+  }
+
+  /* Menú "Más acciones" */
+  .top-panel .top-more-actions {
+    position: relative;
+  }
+
+  .top-panel .top-more-summary {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-redondo);
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .top-panel .top-more-summary:hover,
+  .top-panel .top-more-actions[open] > .top-more-summary {
+    background: var(--color-superficie-suave);
+  }
+
+  .top-panel .top-more-summary::-webkit-details-marker,
+  .top-panel .top-remote-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .top-panel .top-more-menu {
+    position: absolute;
+    z-index: 50;
+    top: calc(100% + 6px);
+    right: 0;
+    display: grid;
+    gap: 6px;
+    width: 240px;
+    max-width: min(88vw, 320px);
+    padding: 8px;
+    box-sizing: border-box;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-panel);
+    background: var(--color-superficie);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .top-panel .top-more-menu button {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  /* Reiniciar: discreto (contorno rojo), separado del resto */
+  .top-panel .top-reset-button {
+    border: 1px solid var(--color-peligro);
+    background: transparent;
+    color: #b3261e;
+  }
+
+  .top-panel .top-reset-button:hover,
+  .top-panel .top-reset-button:focus-visible {
+    background: #fce8e6;
+  }
+
+  /* Fila 2 · zona en vivo: cronómetro (fluido) + jueces remotos (columna fija) */
+  .top-panel .top-live-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+    align-items: start;
+    gap: 16px;
+  }
+
+  /* Cronómetro en una sola fila: tiempo | forma activa | ▶ ⏸ ■ 📺 */
+  .top-panel .top-clock {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-auto-columns: 44px;
+    grid-template-rows: auto;
+    justify-content: stretch;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+    width: 100%;
+    min-height: var(--top-live-height);
+    margin: 0;
+    padding: 8px 16px;
+    box-sizing: border-box;
+  }
+
+  .top-panel .top-clock .display-cronometro {
+    grid-row: 1;
+    grid-column: 1;
+    width: auto;
+    min-width: 11ch;
+    font-size: clamp(1.6rem, 2.2vw, 2.1rem);
+    text-align: left;
+  }
+
+  .top-panel .top-clock .forma-cronometro {
+    display: block;
+    grid-row: 1;
+    grid-column: 2;
+    flex: initial;
+    min-width: 0;
+    padding-left: 12px;
+    font-size: 1.1rem;
+    text-align: left;
+  }
+
+  .top-panel .top-clock .btn-cronometro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    grid-row: 1;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    color: #fff;
+  }
+
+  .top-panel .top-clock .btn-cronometro-play { grid-column: 3; color: #000; }
+  .top-panel .top-clock .btn-cronometro-pausa { grid-column: 4; color: #212529; }
+  .top-panel .top-clock .btn-cronometro-reset { grid-column: 5; }
+  .top-panel .top-clock .btn-cronometro-tv { grid-column: 6; color: #000; }
+
+  .top-panel .top-clock .estado-monitor {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  /* Jueces remotos: desplegable que flota sobre la tabla (no empuja el contenido) */
+  .top-panel .top-remote-panel {
+    position: relative;
+    min-width: 0;
+  }
+
+  .top-panel .top-remote-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: var(--top-live-height);
+    padding: 8px 16px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-panel);
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    cursor: pointer;
+    font-weight: 700;
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .top-panel .top-remote-summary:hover {
+    background: var(--color-superficie-suave);
+  }
+
+  .top-panel .top-remote-panel[open] .top-remote-summary {
+    border-color: var(--color-principal);
+  }
+
+  .top-panel .top-remote-panel .panel-jueces {
+    position: absolute;
+    z-index: 50;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    box-sizing: border-box;
+    min-width: 0;
+    max-height: min(70vh, 560px);
+    padding: 12px;
+    gap: 10px;
+    overflow-y: auto;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-panel);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .top-panel .top-remote-panel .panel-jueces-cabecera {
+    justify-content: flex-end;
+  }
+
+  /* Sala: el código ocupa su propia línea y se ve completo; los botones van debajo */
+  .top-panel .top-remote-panel .panel-jueces-sala {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .top-panel .top-remote-panel .panel-jueces-sala input {
+    flex: 1 1 160px;
+    width: auto;
+    min-width: 160px;
+    padding: 5px 10px;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    text-overflow: clip;
+  }
+
+  .top-panel .top-remote-panel .panel-jueces-sala button {
+    flex: 1 1 120px;
+    white-space: nowrap;
+  }
+
+  .top-panel .top-remote-panel .panel-jueces-votacion button {
+    min-height: 40px;
+  }
+
+  .top-panel .top-remote-help {
+    flex: 1 0 100%;
+    margin: 0;
+    color: #5f6368;
+    font-size: 0.75rem;
+  }
+
+  /* Tema oscuro (mismos colores que ya tenías) */
+  :root[data-theme="dark"] .top-panel .top-primary-actions .btn-podio {
+    background: transparent;
+    border-color: var(--color-advertencia);
+    color: var(--color-advertencia);
+  }
+
+  :root[data-theme="dark"] .top-panel .top-primary-actions .btn-podio:hover,
+  :root[data-theme="dark"] .top-panel .top-primary-actions .btn-podio:focus-visible,
+  :root[data-theme="dark"] .top-panel .top-reset-button:hover,
+  :root[data-theme="dark"] .top-panel .top-reset-button:focus-visible {
+    background: #3c4043;
+  }
+
+  :root[data-theme="dark"] .top-panel .top-reset-button {
+    border-color: var(--color-peligro);
+    color: #f28b82;
+  }
+
+  :root[data-theme="dark"] .top-panel .top-remote-help {
+    color: #bdc1c6;
+  }
+
+  /* El panel fijo ocupa mucho alto: solo queda "pegado" en pantallas grandes */
+  @media (max-height: 800px) {
+    .top-panel {
+      position: static;
+    }
+  }
+
+  /* === TOP PANEL RESPONSIVE · tablet (hasta 1024px) === */
+  @media (max-width: 1024px) {
+    .top-panel {
+      position: static;
+      gap: 12px;
+    }
+
+    .top-panel .top-live-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .top-panel .top-remote-panel {
+      width: min(100%, 380px);
+    }
+
+    .top-panel .top-clock {
+      grid-auto-columns: 48px;
+    }
+
+    .top-panel .top-clock .btn-cronometro {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+    }
+
+    .top-panel .top-clock .btn-cronometro-tv {
+      display: inline-flex; /* en tablet el botón de TV sí se muestra */
+    }
+  }
+
+  /* === TOP PANEL RESPONSIVE · celular (hasta 767px) ===
+     Se ocultan Jueces remotos y el botón de TV. */
+  @media (max-width: 767px) {
+    .top-panel {
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .top-panel .top-remote-panel {
+      display: none;
+    }
+
+    .top-panel .top-clock .btn-cronometro-tv {
+      display: none;
+    }
+
+    .top-panel .top-action-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .top-panel .top-secondary-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .top-panel .top-secondary-actions > button,
+    .top-panel .top-more-summary {
+      width: 100%;
+      padding: 10px 8px;
+      font-size: 0.9rem;
+      white-space: normal;
+      text-align: center;
+    }
+
+    /* Agregar Competidor y Calcular Podio: flotantes abajo a la derecha */
+    .top-panel .top-primary-actions {
+      display: contents; /* el contenedor no ocupa espacio en el panel */
+    }
+
+    .top-panel .top-primary-actions .btn-agregar,
+    .top-panel .top-primary-actions .btn-podio {
+      position: fixed;
+      right: 16px;
+      z-index: 1000;
+      width: auto;
+      min-width: 0;
+      height: 50px;
+      padding: 0 20px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .top-panel .top-primary-actions .btn-agregar {
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .top-panel .top-primary-actions .btn-podio {
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Flotando sobre la tabla necesita fondo sólido también en modo oscuro */
+    :root[data-theme="dark"] .top-panel .top-primary-actions .btn-podio {
+      background: var(--color-advertencia);
+      color: #212529;
+    }
+
+    :root[data-theme="dark"] .top-panel .top-primary-actions .btn-podio:hover,
+    :root[data-theme="dark"] .top-panel .top-primary-actions .btn-podio:focus-visible {
+      background: #e0a800;
+    }
+
+    .top-panel .top-more-actions {
+      min-width: 0;
+    }
+
+    .top-panel .top-more-menu {
+      right: auto;
+      left: 0;
+    }
+
+    /* Cronómetro apilado: tiempo / forma / botones a todo el ancho */
+    .top-panel .top-clock {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-columns: auto;
+      row-gap: 8px;
+      padding: 12px;
+    }
+
+    .top-panel .top-clock .display-cronometro {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      min-width: 0;
+      font-size: clamp(1.7rem, 9vw, 2.2rem);
+      text-align: center;
+    }
+
+    .top-panel .top-clock .forma-cronometro {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      padding-left: 0;
+      text-align: center;
+    }
+
+    .top-panel .top-clock .btn-cronometro {
+      grid-row: 3;
+      width: 100%;
+      height: 48px;
+      min-width: 0;
+      min-height: 48px;
+    }
+
+    .top-panel .top-clock .btn-cronometro-play { grid-column: 1; }
+    .top-panel .top-clock .btn-cronometro-pausa { grid-column: 2; }
+    .top-panel .top-clock .btn-cronometro-reset { grid-column: 3; }
+
+    .top-panel .top-clock .estado-monitor {
+      grid-row: 4;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .juez-bloque-acciones-poder {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .juez-control-nota {
+      grid-template-columns: repeat(2, minmax(36px, 1fr)) minmax(72px, 1.6fr) repeat(2, minmax(36px, 1fr));
+      gap: 4px;
+    }
+
+    .juez-control-nota button {
+      padding: 6px 2px;
+      font-size: 0.9rem;
+    }
   }
 }

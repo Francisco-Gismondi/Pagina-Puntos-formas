@@ -44,6 +44,26 @@
               al mismo tiempo, siempre que cada una use un identificador distinto en <code>?mesa=</code>. No abras la
               misma mesa en dos pestañas: ambas escribirían sobre el mismo estado guardado.
             </li>
+            <li>
+              <strong>Agregar y Eliminar Competidores:</strong> Puede agregar todas las filas necesarias con
+              <span class="btn-badge bg-success"><i class="fas fa-user-plus"></i> Agregar Competidor</span>. El botón
+              Eliminar aparece a partir del segundo competidor y solicita confirmación antes de borrar una fila.
+            </li>
+            <li>
+              <strong>Categoría Personalizada:</strong> al seleccionar “Personalizada”, escriba el nombre de la categoría
+              y asignar cinturón individual a cada competidor (1 Gup, 1.er Dan, 2.do Dan, 3.er Dan, 4.to Dan o
+              5.to Dan). Este dato determina las formas disponibles y permite mezclar cintos dentro de la misma llave.
+            </li>
+            <li>
+              <strong>Nueva Llave:</strong>
+              <span class="btn-badge btn-nueva-llave"><i class="fas fa-external-link-alt"></i> Abrir Nueva Llave</span>
+              abre otra pestaña con un identificador independiente. Úsela para preparar un nuevo grupo sin sobrescribir
+              los datos de la llave actual.
+            </li>
+            <li>
+              <strong>Apariencia:</strong> abra el botón de menú (tres líneas) y active “Modo oscuro” si lo necesita.
+              La elección de tema queda guardada en el navegador.
+            </li>
           </ul>
 
           <h2>2. Dinámica de Puntuación</h2>
@@ -73,6 +93,25 @@
               más alta y la más baja (marcándolas visualmente) y sumará las tres restantes para generar el Subtotal. No
               es necesario presionar ningún botón de "Guardar".
             </li>
+            <li>
+              <strong>Validación de notas:</strong> los valores se limitan a un rango de 0 a 100. Si se escribe una
+              fracción o un valor no numérico, no se acepta; si supera 100 o es menor que 0, el campo se ajusta al
+              límite correspondiente.
+            </li>
+            <li>
+              <strong>Modo de sorteo:</strong> desde el menú de configuración puede activar “Distintas formas por
+              competidor”. El modo compartido asigna el mismo par a todos los competidores de una categoría; el modo
+              distinto intenta repartir las formas menos usadas para reducir repeticiones dentro de cada categoría.
+              Esta opción también se conserva en el navegador.
+            </li>
+            <li>
+              <strong>Cronómetro y Monitor:</strong> haga clic en el tiempo asociado a una forma para enviarla junto con
+              el nombre del competidor al cronómetro y al monitor público. Use los botones de reproducción, pausa y
+              reinicio, o pulse la barra espaciadora cuando no esté escribiendo en un campo. Presione
+              <span class="btn-badge bg-accent"><i class="fas fa-tv"></i> Abrir Monitor</span>
+              para mostrar el cronómetro en una ventana dedicada. Junto a una forma cuyo tiempo límite se excede, el
+              cronómetro cambia a rojo.
+            </li>
           </ul>
 
           <h2>3. Gestión de Empates</h2>
@@ -95,6 +134,10 @@
             <li>
               <strong>Fila Adicional:</strong> Al ejecutar el sorteo, se desplegará una tercera fila ("Desempate")
               exclusivamente para los competidores involucrados, indicando la nueva forma a evaluar.
+            </li>
+            <li>
+              <strong>Notas de la fila adicional:</strong> la clasificación completa considera la tercera ronda además
+              de las dos rondas base. Si se activa la fila por error, la puede quitar sin borrar las notas normales.
             </li>
           </ul>
 
@@ -126,15 +169,24 @@
             </li>
             <li>La impresión está configurada para papel A4 horizontal; revise la vista previa antes de imprimir.</li>
             <li>
+              <strong>Datos incompletos:</strong> “Calcular Podio” detiene el cálculo si falta al menos una de las cinco
+              notas base de algún competidor o si falta completar una ronda de desempate activada. Exportar a Excel sí
+              permite guardar la planilla parcial y marcar a esos competidores como “Incompletos”.
+            </li>
+            <li>
               <strong>Siguiente Llave:</strong> Presione
               <span class="btn-badge bg-danger"><i class="fas fa-sync-alt"></i> Reiniciar Plantilla</span>
-              para limpiar el sistema y comenzar con la siguiente categoría.
+              para confirmar y borrar los datos de la llave actual. La página se recarga con la misma mesa vacía;
+              configure allí la siguiente categoría. Esta acción no borra las preferencias globales de tema ni de
+              reparto de formas.
             </li>
           </ul>
 
           <p>
             Para usar la aplicación sin conexión, ábrala al menos una vez con internet y espere a que finalice la
-            instalación de la caché. La primera carga sin conexión no está disponible.
+            instalación de la caché. La primera carga sin conexión no está disponible. Puede instalarla desde las
+            opciones del navegador si aparece la acción “Instalar aplicación”; una vez instalada, conserva el acceso a
+            las páginas y los archivos necesarios mientras la caché esté disponible.
           </p>
 
           <h2>5. Casos Frecuentes y Resolución de Problemas</h2>
@@ -165,9 +217,10 @@
           <div class="caso-estudio">
             <strong>Caso D: Ocurre un segundo empate (Empate en la ronda de desempate)</strong><br />
             Solución: El reglamento indica que se debe repetir la Actuación Extra con sorteo de patrón según sea
-            necesario hasta que se defina al ganador. En el sistema, diríjase a la fila de desempate de los competidores
-            involucrados, borre manualmente las 5 notas cargadas por los jueces, abra el menú desplegable, seleccione
-            una nueva forma y vuelva a cargar los nuevos puntajes.
+            necesario hasta que se defina al ganador. Vuelva a ingresar las cinco notas de la ronda de desempate y
+            confirme que el puntaje sigue empatado; el botón puede volver a sortear una forma distinta a las ya
+            utilizadas y cargará una nueva actuación para el grupo. Si no queda una forma común disponible, el sistema
+            avisará y no realizará el sorteo hasta que se revise la categoría o las formas usadas.
           </div>
 
           <div class="caso-estudio">
@@ -175,6 +228,42 @@
             Solución: Sus datos se guardan en el navegador en cada cambio. Al recargar la página, verá a sus
             competidores y notas donde los dejó. El almacenamiento puede persistir después de cerrar la pestaña; no use
             la misma mesa en dos pestañas al mismo tiempo.
+          </div>
+
+          <div class="caso-estudio">
+            <strong>Caso F: Necesito preparar varias llaves a la vez</strong><br />
+            Solución: use “Abrir Nueva Llave” para generar una pestaña independiente. Cada llave conserva su propia
+            información según el valor <code>mesa</code> de la dirección; puede abrir una llave conocida copiando su
+            dirección completa. Evite abrir exactamente la misma dirección en dos pestañas si pretende escribir datos
+            diferentes, porque ambas compartirían el mismo almacenamiento local.
+          </div>
+
+          <div class="caso-estudio">
+            <strong>Caso G: Tengo competidores de cintos distintos en una categoría personalizada</strong><br />
+            Solución: seleccione “Personalizada” y, en cada competidor, elija su cinturón individual. Al ordenar las
+            formas se considerará el cinto de cada participante. Para desempates se buscará el rango compatible con
+            todos los empatados y se priorizará el de menor rango.
+          </div>
+
+          <div class="caso-estudio">
+            <strong>Caso H: Quiero controlar el tiempo desde el teclado</strong><br />
+            Solución: haga clic primero en el tiempo de la forma deseada. Luego puede iniciar o pausar con la barra
+            espaciadora siempre que el foco no esté dentro de un nombre, nota, selector o botón. Use los controles
+            visibles si necesita reiniciar o manejar el cronómetro con mayor precisión.
+          </div>
+
+          <div class="caso-estudio">
+            <strong>Caso I: El monitor público no muestra la selección del competidor</strong><br />
+            Solución: abra el monitor con “Abrir Monitor” desde la misma dirección de llave. La ventana recibe el
+            cronómetro mediante el identificador de mesa; si no responde, cierrela y ábrala nuevamente. Compruebe además
+            que el navegador permita abrir ventanas emergentes y que el tiempo de una forma haya sido seleccionado.
+          </div>
+
+          <div class="caso-estudio">
+            <strong>Caso J: Excel no está disponible al intentar exportar</strong><br />
+            Solución: si la exportación informa que el componente no se pudo cargar, compruebe primero la conexión
+            cuando no esté usando caché y vuelva a intentarlo. Puede continuar trabajando y exportar a PDF, que utiliza
+            la ventana de impresión del navegador.
           </div>
         </section>
       </main>
