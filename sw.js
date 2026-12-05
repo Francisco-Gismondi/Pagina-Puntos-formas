@@ -1,14 +1,17 @@
-const VERSION = "v17";
+const VERSION = "v24";
 const CACHE_NAME = `torneo-tkd-${VERSION}`;
 const LIBRARY_CACHE_NAME = "torneo-tkd-libraries-v1";
 
 const TIMEOUT_RED_MS = 5000;
+const URL_PEERJS = "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js";
+const URL_QRCODE = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
 
 const urlsToCache = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./pages/manual.html",
+  "./pages/juez.html",
   "./pages/marcador.html",
   "./styles/styles.css",
   "./scripts/tules.js",
@@ -20,6 +23,10 @@ const urlsToCache = [
   "./scripts/cronometro.js",
   "./scripts/marcador.js",
   "./scripts/inicializacion.js",
+  "./scripts/juez.js",
+  "./scripts/red-jueces.js",
+  URL_PEERJS,
+  URL_QRCODE,
   "./images/icon.png",
   "./images/icon-192.png",
   "./images/icon-512.png",
@@ -28,6 +35,8 @@ const urlsToCache = [
 const HOST_LIBRERIAS = "https://cdnjs.cloudflare.com";
 const urlsLibrerias = [
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
+  URL_PEERJS,
+  URL_QRCODE,
   "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
   "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2",
   "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-regular-400.woff2",
@@ -36,7 +45,7 @@ const urlsLibrerias = [
 
 async function precachear() {
   const cache = await caches.open(CACHE_NAME);
-  await cache.addAll(urlsToCache);
+  await cache.addAll(urlsToCache.filter((url) => !url.startsWith("https://")));
 
   const cacheLibrerias = await caches.open(LIBRARY_CACHE_NAME);
   const resultados = await Promise.allSettled(

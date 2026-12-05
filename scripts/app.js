@@ -127,6 +127,15 @@
       guardarCacheSeguro();
     }
 
+    function listarCompetidores() {
+      const competidores = [];
+      for (let id = 1; id <= contadorCompetidores; id++) {
+        if (!document.getElementById(`nombre_${id}`)) continue;
+        competidores.push({ id, nombre: document.getElementById(`nombre_${id}`).value.trim() });
+      }
+      return competidores;
+    }
+
     function agregarCompetidor(datos = null) {
       const idGuardado = Number(datos?.id);
       const id = Number.isInteger(idGuardado) && idGuardado > 0 ? idGuardado : contadorCompetidores + 1;
@@ -213,14 +222,21 @@
       }
 
       if (nombreInput) {
-        nombreInput.addEventListener("input", guardarCacheSeguro);
+        nombreInput.addEventListener("input", () => {
+          guardarCacheSeguro();
+          if (window.TorneoCronometro) {
+            window.TorneoCronometro.actualizarCompetidor(nombreInput.value, id);
+          }
+        });
       }
 
       for (let ronda = 1; ronda <= 3; ronda++) {
         const select = document.getElementById(`forma_${id}_${ronda}`);
         if (select) {
           select.addEventListener("change", (event) => {
-            actualizarTiempo(event.target, id, Number(event.target.dataset.ronda));
+            const rondaSeleccionada = Number(event.target.dataset.ronda);
+            actualizarTiempo(event.target, id, rondaSeleccionada);
+            window.TorneoRedJueces?.seleccionarForma(id, rondaSeleccionada);
           });
         }
 
@@ -233,9 +249,11 @@
           celdaTiempo.title = "Tocar para enviar forma y tiempo al cronómetro y a la TV";
 
           celdaTiempo.addEventListener("click", () => {
+            window.TorneoRedJueces?.seleccionarForma(id, ronda);
             const formaSeleccionada = select.value;
             if (formaSeleccionada && formaSeleccionada !== "" && window.TorneoCronometro) {
-              window.TorneoCronometro.reiniciar(formaSeleccionada);
+              const nombreCompetidor = nombreInput?.value.trim() || `Competidor ${id}`;
+              window.TorneoCronometro.reiniciar(formaSeleccionada, nombreCompetidor, id);
               const colorOriginal = celdaTiempo.style.color;
               celdaTiempo.style.color = "#28a745";
               setTimeout(() => (celdaTiempo.style.color = colorOriginal), 500);
@@ -912,7 +930,10 @@
       document.getElementById("btnNuevaLlave")?.addEventListener("click", abrirNuevaLlave);
       document.getElementById("btnExportarExcel")?.addEventListener("click", exportarExcel);
       document.getElementById("btnExportarPDF")?.addEventListener("click", exportarPDF);
-      document.getElementById("btnReiniciarPlanilla")?.addEventListener("click", reiniciarPlanilla);
+      /* NUEVO */
+      document.getElementById("btnReiniciarPlanilla")?.addEventListener("click", () => {
+        if (window.confirm("¿Está seguro de que desea reiniciar la plantilla?")) reiniciarPlanilla();
+      });
       document.getElementById("btnSortearFormas")?.addEventListener("click", sortearYAsignar);
       document.getElementById("btnSortearDesempate")?.addEventListener("click", sortearFormaEmpate);
       document.getElementById("inputCategoria")?.addEventListener("change", verificarBotonSorteo);
@@ -942,6 +963,7 @@
       actualizarTiempo,
       procesarNotas,
       actualizarTotal,
+      listarCompetidores,
       sortearYAsignar,
       sortearFormaEmpate,
       verificarBotonSorteo,
