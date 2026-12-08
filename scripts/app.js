@@ -7,6 +7,22 @@
   const appTorneo = (function () {
     let contadorCompetidores = 0;
     let restaurando = false;
+    let temporizadorGuardado = null;
+
+    function cancelarGuardadoPendiente() {
+      if (temporizadorGuardado !== null) {
+        window.clearTimeout(temporizadorGuardado);
+        temporizadorGuardado = null;
+      }
+    }
+
+    function guardarCachePendiente() {
+      if (temporizadorGuardado === null) return;
+      cancelarGuardadoPendiente();
+      if (!restaurando) guardarCache(contadorCompetidores);
+    }
+
+    window.addEventListener("pagehide", guardarCachePendiente);
 
     function usarTresJueces() {
       return document.getElementById("switchTresJueces")?.checked === true;
@@ -39,7 +55,12 @@
     }
 
     function guardarCacheSeguro() {
-      if (!restaurando) guardarCache(contadorCompetidores);
+      if (restaurando) return;
+      cancelarGuardadoPendiente();
+      temporizadorGuardado = window.setTimeout(() => {
+        temporizadorGuardado = null;
+        guardarCache(contadorCompetidores);
+      }, 250);
     }
 
     function getCategoriaActual() {
@@ -714,9 +735,26 @@
 
     function reiniciarPlanilla() {
       if (confirm("¿Estás seguro de reiniciar la planilla? Se borrará todo para comenzar una nueva categoría.")) {
-        limpiarCache();
+        cancelarGuardadoPendiente();
+        if (!limpiarCache()) {
+          alert("No se pudieron borrar todos los datos guardados. Revisá la configuración de almacenamiento del navegador.");
+          return;
+        }
         location.reload();
       }
+    }
+
+    function borrarDatosGuardados() {
+      if (!confirm("Se borrarán los nombres, puntuaciones y el código de sala guardados para esta mesa. ¿Continuar?")) {
+        return;
+      }
+
+      cancelarGuardadoPendiente();
+      if (!limpiarCache()) {
+        alert("No se pudieron borrar todos los datos guardados. Revisá la configuración de almacenamiento del navegador.");
+        return;
+      }
+      location.reload();
     }
 
     function actualizarTiempo(selectElem, idCompetidor, ronda) {
@@ -981,6 +1019,7 @@
       document.getElementById("btnReiniciarPlanilla")?.addEventListener("click", () => {
         if (window.confirm("¿Está seguro de que desea reiniciar la plantilla?")) reiniciarPlanilla();
       });
+      document.getElementById("btnBorrarDatosGuardados")?.addEventListener("click", borrarDatosGuardados);
       document.getElementById("btnSortearFormas")?.addEventListener("click", sortearYAsignar);
       document.getElementById("btnSortearDesempate")?.addEventListener("click", sortearFormaEmpate);
       document.getElementById("inputCategoria")?.addEventListener("change", verificarBotonSorteo);

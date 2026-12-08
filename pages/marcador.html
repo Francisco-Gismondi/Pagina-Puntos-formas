@@ -4,7 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Marcador Público</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0"
+      crossorigin="anonymous"
+    />
     <link rel="stylesheet" href="../styles/styles.css" />
   </head>
   <body class="marcador-page-body">
@@ -12,6 +17,17 @@
     <div id="nombreFormaTV">-</div>
     <div id="displayTV">00:00:000</div>
     <div id="notasTV" class="notas-tv" aria-live="polite" hidden></div>
+    <aside id="qrJuecesTVPanel" class="qr-jueces-tv" aria-label="Código QR para conectar jueces" hidden>
+      <strong>Escaneá para conectar a los jueces</strong>
+      <div id="qrJuecesTV" role="img" aria-label="Código QR de conexión de jueces"></div>
+      <a id="linkJuecesTV" target="_blank" rel="noopener noreferrer">Abrir enlace de conexión</a>
+    </aside>
+    <script
+      data-qrcode
+      data-src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+      integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"
+      crossorigin="anonymous"
+    ></script>
     <script src="../scripts/marcador.js"></script>
   </body>
 </html>

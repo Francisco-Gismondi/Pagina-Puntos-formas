@@ -19,8 +19,17 @@
     </script>
     <link rel="stylesheet" href="./styles/styles.css" />
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
+      integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"
+      crossorigin="anonymous"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0"
+      crossorigin="anonymous"
+    />
   </head>
   <body>
     <div class="page-shell">
@@ -103,11 +112,71 @@
                     <button id="btnConectarMesa" type="button">Conectar Mesa</button>
                   </div>
                   <div class="indicadores-jueces" aria-label="Estado de conexión de jueces">
-                    <span id="redJuez1" class="indicador-juez" data-estado="desconectado">1</span>
-                    <span id="redJuez2" class="indicador-juez" data-estado="desconectado">2</span>
-                    <span id="redJuez3" class="indicador-juez" data-estado="desconectado">3</span>
-                    <span id="redJuez4" class="indicador-juez" data-estado="desconectado">4</span>
-                    <span id="redJuez5" class="indicador-juez" data-estado="desconectado">5</span>
+                    <div class="control-juez-remoto">
+                      <span id="redJuez1" class="indicador-juez" data-estado="desconectado">1</span>
+                      <button
+                        class="btn-desconectar-juez"
+                        type="button"
+                        data-desconectar-juez="1"
+                        aria-label="Desconectar Juez 1"
+                        title="Desconectar Juez 1"
+                        hidden
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <div class="control-juez-remoto">
+                      <span id="redJuez2" class="indicador-juez" data-estado="desconectado">2</span>
+                      <button
+                        class="btn-desconectar-juez"
+                        type="button"
+                        data-desconectar-juez="2"
+                        aria-label="Desconectar Juez 2"
+                        title="Desconectar Juez 2"
+                        hidden
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <div class="control-juez-remoto">
+                      <span id="redJuez3" class="indicador-juez" data-estado="desconectado">3</span>
+                      <button
+                        class="btn-desconectar-juez"
+                        type="button"
+                        data-desconectar-juez="3"
+                        aria-label="Desconectar Juez 3"
+                        title="Desconectar Juez 3"
+                        hidden
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <div class="control-juez-remoto">
+                      <span id="redJuez4" class="indicador-juez" data-estado="desconectado">4</span>
+                      <button
+                        class="btn-desconectar-juez"
+                        type="button"
+                        data-desconectar-juez="4"
+                        aria-label="Desconectar Juez 4"
+                        title="Desconectar Juez 4"
+                        hidden
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <div class="control-juez-remoto">
+                      <span id="redJuez5" class="indicador-juez" data-estado="desconectado">5</span>
+                      <button
+                        class="btn-desconectar-juez"
+                        type="button"
+                        data-desconectar-juez="5"
+                        aria-label="Desconectar Juez 5"
+                        title="Desconectar Juez 5"
+                        hidden
+                      >
+                        ×
+                      </button>
+                    </div>
                   </div>
                   <div class="panel-jueces-votacion">
                     <label for="redCompetidor">Competidor</label>
@@ -121,7 +190,7 @@
                     <p id="redFormaActiva" class="forma-activa-jueces" aria-live="polite">Forma activa: —</p>
                     <button id="btnHabilitarVotacion" type="button" aria-pressed="false" disabled>Habilitar Votación</button>
                     <button id="btnRevelarNotas" type="button" disabled>Revelar Notas</button>
-                    <p class="top-remote-help">Disponible cuando todos los jueces conectados hayan puntuado</p>
+                    <p class="top-remote-help">Disponible cuando estén cargadas las notas de todos los jueces activos</p>
                   </div>
                 </section>
               </details>
@@ -222,13 +291,7 @@
             <i class="fas fa-times" aria-hidden="true"></i>
           </button>
         </div>
-        <a
-          id="linkVistaJuez"
-          class="enlace-vista-juez"
-          href="./pages/juez.html"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a id="linkVistaJuez" class="enlace-vista-juez" href="./pages/juez.html" target="_blank" rel="noopener noreferrer">
           <i class="fas fa-mobile-alt" aria-hidden="true"></i> Vista de juez
         </a>
         <label class="switch">
@@ -246,6 +309,12 @@
           <span class="slider"></span>
           <span class="switch-label">Operar con 3 jueces</span>
         </label>
+        <p class="mensaje-configuracion">
+          Los datos de la mesa se guardan en este navegador. En un equipo compartido, borrá los datos al terminar.
+        </p>
+        <button id="btnBorrarDatosGuardados" class="btn-reiniciar btn-borrar-datos" type="button">
+          Borrar datos guardados de esta mesa
+        </button>
       </aside>
     </div>
     <script src="./scripts/menu-configuracion.js"></script>
@@ -255,8 +324,18 @@
     <script src="./scripts/podio.js"></script>
     <script src="./scripts/cronometro.js"></script>
     <script src="./scripts/inicializacion.js" data-service-worker="./sw.js"></script>
-    <script data-peerjs data-src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-    <script data-qrcode data-src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script
+      data-peerjs
+      data-src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"
+      integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      data-qrcode
+      data-src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+      integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"
+      crossorigin="anonymous"
+    ></script>
     <script src="./scripts/red-jueces.js"></script>
     <script src="./scripts/app.js"></script>
   </body>

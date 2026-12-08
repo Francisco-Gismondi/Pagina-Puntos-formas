@@ -13,6 +13,7 @@
   let nombreCompetidorActual = "-";
   let idCompetidorActual = null;
   let notasTVActuales = null;
+  let enlaceQrJueces = null;
   let animacionPC = null;
 
   function obtenerLimiteMs(nombreForma) {
@@ -61,7 +62,13 @@
       timestamp: tiempoInicio,
       enMarcha,
       notasReveladas: notasTVActuales,
+      enlaceQrJueces,
     });
+  }
+
+  function actualizarQrJueces(enlace) {
+    enlaceQrJueces = typeof enlace === "string" && enlace ? enlace : null;
+    canalTv?.postMessage({ accion: "QR_JUECES", enlace: enlaceQrJueces });
   }
 
   function mostrarNotasEnTV(datos) {
@@ -146,7 +153,7 @@
     enMarcha = false;
     notasTVActuales = null;
 
-    if (nombreForma && nombreForma !== "-" && nombreCompetidor) {
+    if (nombreCompetidor) {
       nombreCompetidorActual = nombreCompetidor.trim();
       idCompetidorActual = idCompetidor;
     } else {
@@ -192,6 +199,7 @@
     reiniciar,
     actualizarCompetidor,
     mostrarNotasEnTV,
+    actualizarQrJueces,
     abrirTV,
     estaEnUso,
   };

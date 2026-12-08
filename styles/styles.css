@@ -374,6 +374,12 @@
     line-height: 1.5;
   }
 
+  .btn-borrar-datos {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 12px;
+  }
+
   .switch {
     position: relative;
     display: flex;
@@ -1068,6 +1074,45 @@
 
   .tiempo-agotado {
     color: var(--color-peligro);
+  }
+
+  .qr-jueces-tv {
+    position: fixed;
+    z-index: 5;
+    right: clamp(8px, 2vw, 24px);
+    bottom: clamp(8px, 2vh, 24px);
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    width: clamp(140px, 18vw, 220px);
+    padding: 12px;
+    border-radius: 10px;
+    background: #fff;
+    color: #202124;
+    font-size: clamp(0.65rem, 1.2vw, 1rem);
+    text-align: center;
+  }
+
+  .qr-jueces-tv[hidden] {
+    display: none;
+  }
+
+  #qrJuecesTV {
+    display: grid;
+    place-items: center;
+    width: 100%;
+  }
+
+  #qrJuecesTV img,
+  #qrJuecesTV canvas {
+    display: block;
+    width: min(100%, 192px);
+    height: auto;
+  }
+
+  .qr-jueces-tv a {
+    color: #104892;
+    font-size: 0.9em;
   }
 }
 
@@ -1800,6 +1845,13 @@
 
   .indicadores-jueces {
     justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .control-juez-remoto {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
   }
 
   .indicador-juez {
@@ -1821,6 +1873,25 @@
 
   .indicador-juez[data-estado="voto"] {
     background: var(--color-exito);
+  }
+
+  .btn-desconectar-juez {
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+    min-height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-peligro);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .btn-desconectar-juez[hidden] {
+    display: none;
   }
 
   .panel-jueces-votacion {

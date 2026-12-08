@@ -102,32 +102,34 @@
     return { id, ronda, nombre: obtenerNombreCompetidor(id), forma };
   }
 
+  function tieneNotaCargada(juez, contexto) {
+    if (votos.has(juez)) return true;
+    const nota = document.getElementById(`j${juez}_${contexto.id}_${contexto.ronda}`)?.value.trim();
+    return nota !== undefined && /^-?\d+$/.test(nota) && Number.isFinite(Number(nota));
+  }
+
+  function hayNotasCompletas(contexto) {
+    if (!contexto) return false;
+    const juecesActivos = window.appTorneo?.obtenerJuecesActivos?.() || jueces;
+    return juecesActivos.length > 0 && juecesActivos.every((juez) => tieneNotaCargada(juez, contexto));
+  }
+
   function hayNotasParaRevelar(contexto) {
     if (!contexto) return false;
     if (contexto.ronda === 3 && document.getElementById(`fila_3_${contexto.id}`)?.dataset.activo !== "true") {
       return false;
     }
-    if (conexiones.size > 0) {
-      return Array.from(conexiones.keys()).every((juez) => votos.has(juez));
-    }
-    if (votos.size > 0) return true;
-
-    return jueces.some((juez) => {
-      const input = document.getElementById(`j${juez}_${contexto.id}_${contexto.ronda}`);
-      return Boolean(input?.value.trim());
-    });
+    return hayNotasCompletas(contexto);
   }
 
-  function actualizarContextoSeleccionado() {
+  function actualizarContextoSeleccionado(sincronizarCronometro = false) {
     const nuevoContexto = obtenerContextoSeleccionado();
     const cambioContexto =
-      contextoActivo?.id !== nuevoContexto?.id ||
-      contextoActivo?.ronda !== nuevoContexto?.ronda ||
-      contextoActivo?.forma !== nuevoContexto?.forma;
+      contextoActivo?.id !== nuevoContexto?.id || contextoActivo?.ronda !== nuevoContexto?.ronda || contextoActivo?.forma !== nuevoContexto?.forma;
 
     if (cambioContexto && votos.size > 0 && !notasReveladas) {
       establecerEstado("Revelá las notas recibidas antes de cambiar la ronda activa.");
-      return;
+      return false;
     }
 
     contextoActivo = nuevoContexto;
@@ -139,6 +141,14 @@
     }
 
     actualizarIndicadores();
+    if (sincronizarCronometro && cambioContexto) {
+      window.TorneoCronometro?.reiniciar(
+        contextoActivo?.forma || null,
+        contextoActivo?.nombre,
+        contextoActivo?.id,
+      );
+    }
+    return cambioContexto;
   }
 
   function seleccionarForma(id, ronda) {
@@ -187,6 +197,11 @@
       const conectado = conexiones.has(juez);
       const votoRecibido = votos.has(juez);
       indicador.dataset.estado = votoRecibido ? "voto" : conectado ? "conectado" : "desconectado";
+      const botonDesconectar = document.querySelector(`[data-desconectar-juez="${juez}"]`);
+      if (botonDesconectar) {
+        botonDesconectar.hidden = !conectado;
+        botonDesconectar.disabled = !conectado;
+      }
       indicador.setAttribute(
         "aria-label",
         `Juez ${juez}: ${votoRecibido ? "voto recibido" : conectado ? "conectado, esperando voto" : "desconectado"}`,
@@ -204,17 +219,11 @@
     const conectando = inicioEnCurso || Boolean(peer && !conectada);
     if (controles?.conectar) {
       controles.conectar.disabled = conectando || conectada;
-      controles.conectar.textContent = conectando
-        ? "Conectando..."
-        : conectada
-          ? "Mesa conectada"
-          : "Conectar Mesa";
+      controles.conectar.textContent = conectando ? "Conectando..." : conectada ? "Mesa conectada" : "Conectar Mesa";
     }
     if (controles?.votacion) {
       controles.votacion.disabled = !conectada && !votacionHabilitada;
-      controles.votacion.textContent = votacionHabilitada
-        ? "Deshabilitar Votación"
-        : "Habilitar Votación";
+      controles.votacion.textContent = votacionHabilitada ? "Deshabilitar Votación" : "Habilitar Votación";
       controles.votacion.setAttribute("aria-pressed", String(votacionHabilitada));
     }
   }
@@ -250,13 +259,27 @@
     establecerEstado(`Juez ${juez} desconectado.`);
   }
 
+  function desconectarJuez(juez) {
+    const conexion = conexiones.get(juez);
+    if (!conexion) return;
+
+    enviarAConexion(conexion, {
+      tipo: "DESCONECTAR",
+      mensaje: "La mesa te desconectó. Podés volver a conectarte.",
+    });
+    conexiones.delete(juez);
+    actualizarIndicadores();
+    difundirEstado();
+    establecerEstado(`Juez ${juez} desconectado.`);
+    window.setTimeout(() => conexion.close(), 300);
+  }
+
   function revelarNotas() {
     if (!contextoActivo || notasReveladas) return false;
     const contextoRevelado = contextoActivo;
 
-    const juezPendiente = Array.from(conexiones.keys()).find((juez) => !votos.has(juez));
-    if (juezPendiente !== undefined) {
-      establecerEstado(`Esperando la puntuación del Juez ${juezPendiente}.`);
+    if (!hayNotasCompletas(contextoRevelado)) {
+      establecerEstado("Cargá las notas de todos los jueces activos antes de revelar.");
       actualizarIndicadores();
       return false;
     }
@@ -353,6 +376,7 @@
         mensaje.tipo !== "VOTO" ||
         !juez ||
         Number(mensaje.juez) !== juez ||
+        conexiones.get(juez) !== conexion ||
         !votacionHabilitada ||
         notasReveladas ||
         !contextoActivo ||
@@ -478,6 +502,7 @@
       controles.qr.hidden = true;
       controles.qrBoton.textContent = "Mostrar QR";
       controles.qrBoton.setAttribute("aria-expanded", "false");
+      window.TorneoCronometro?.actualizarQrJueces?.(null);
       return;
     }
 
@@ -499,9 +524,11 @@
         colorLight: "#ffffff",
         correctLevel: QRCodeConstructor.CorrectLevel.M,
       });
+      window.TorneoCronometro?.actualizarQrJueces?.(destino);
       establecerEstado("QR listo para escanear desde el celular.");
     } catch (error) {
       contenedorQr.replaceChildren();
+      window.TorneoCronometro?.actualizarQrJueces?.(null);
       establecerEstado("No se pudo generar el QR. Podés usar o copiar el enlace de juez.");
     } finally {
       controles.qrBoton.disabled = false;
@@ -556,9 +583,7 @@
       actualizarControlesMesa();
       difundirEstado();
       establecerEstado(
-        votos.size > 0
-          ? "Votación deshabilitada. Revelá las notas recibidas antes de iniciar otra ronda."
-          : "Votación deshabilitada.",
+        votos.size > 0 ? "Votación deshabilitada. Revelá las notas recibidas antes de iniciar otra ronda." : "Votación deshabilitada.",
       );
       return;
     }
@@ -639,22 +664,30 @@
     controles.sala.value = obtenerCodigoSala();
     obtenerEnlaceJuez();
     controles.conectar?.addEventListener("click", iniciar);
+    document.querySelector(".indicadores-jueces")?.addEventListener("click", (evento) => {
+      const boton = evento.target.closest("[data-desconectar-juez]");
+      if (boton) desconectarJuez(Number(boton.dataset.desconectarJuez));
+    });
     controles.votacion?.addEventListener("click", alternarVotacion);
     controles.revelar?.addEventListener("click", revelarNotas);
     document.getElementById("btnCopiarEnlaceJueces")?.addEventListener("click", copiarEnlace);
     controles.qrBoton?.addEventListener("click", alternarQR);
     controles.competidor?.addEventListener("focus", actualizarSelectoresCompetidor);
-    controles.competidor?.addEventListener("change", actualizarContextoSeleccionado);
-    controles.ronda?.addEventListener("change", actualizarContextoSeleccionado);
+    controles.competidor?.addEventListener("change", () => actualizarContextoSeleccionado(true));
+    controles.ronda?.addEventListener("change", () => actualizarContextoSeleccionado(true));
     document.getElementById("tablaCompetidores")?.addEventListener("input", manejarEntradaManual);
     actualizarSelectoresCompetidor();
     actualizarIndicadores();
     actualizarControlesMesa();
     establecerEstado("Podés habilitar jueces remotos o revelar notas manuales.");
-    window.addEventListener("load", () => {
-      actualizarSelectoresCompetidor();
-      actualizarContextoSeleccionado();
-    }, { once: true });
+    window.addEventListener(
+      "load",
+      () => {
+        actualizarSelectoresCompetidor();
+        actualizarContextoSeleccionado();
+      },
+      { once: true },
+    );
   }
 
   if (document.readyState === "loading") {

@@ -1,6 +1,7 @@
 (function () {
   function rondaCompleta(id, ronda) {
-    return [1, 2, 3, 4, 5].every((juez) => {
+    const juecesActivos = window.appTorneo.obtenerJuecesActivos();
+    return juecesActivos.every((juez) => {
       const input = document.getElementById(`j${juez}_${id}_${ronda}`);
       return input && input.value.trim() !== "" && Number.isFinite(Number(input.value));
     });
@@ -51,7 +52,7 @@
       podioDOM.replaceChildren();
       seccionPodio.style.display = "none";
       if (accionesPodio) accionesPodio.style.display = "none";
-      alert(`Faltan las cinco notas en: ${incompletos.join(", ")}.`);
+      alert(`Faltan notas de jueces activos en: ${incompletos.join(", ")}.`);
       return;
     }
 

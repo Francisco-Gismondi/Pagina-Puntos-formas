@@ -9,6 +9,7 @@
   }
 
   const STORAGE_KEY = `torneoTaekwondoCaché_${idMesa}`;
+  const ROOM_KEY = `torneo-red-sala-${idMesa}`;
   const STORAGE_VERSION = 1;
 
   function serializarEstado({
@@ -109,11 +110,21 @@
   }
 
   function limpiarCache() {
+    let eliminado = true;
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(ROOM_KEY);
     } catch (error) {
       console.warn("No se pudo limpiar el caché del torneo:", error);
+      eliminado = false;
     }
+    try {
+      sessionStorage.removeItem(ROOM_KEY);
+    } catch (error) {
+      console.warn("No se pudo limpiar el código de sala de la sesión:", error);
+      eliminado = false;
+    }
+    return eliminado;
   }
 
   window.TorneoStorage = {

@@ -101,6 +101,11 @@
   }
 
   function actualizarEstado(mensaje) {
+    if (mensaje.tipo === "DESCONECTAR") {
+      fallarConexion(mensaje.mensaje || "La mesa te desconectó. Podés volver a conectarte.");
+      return;
+    }
+
     if (mensaje.tipo === "REGISTRO_RECHAZADO") {
       fallarConexion(mensaje.mensaje || `El Juez ${estado.juez} ya está conectado a esta mesa.`);
       return;
@@ -108,9 +113,7 @@
 
     if (mensaje.tipo === "ESTADO") {
       confirmarRegistro();
-      const claveContexto = mensaje.contexto
-        ? `${mensaje.contexto.id}|${mensaje.contexto.ronda}|${mensaje.contexto.forma || ""}`
-        : null;
+      const claveContexto = mensaje.contexto ? `${mensaje.contexto.id}|${mensaje.contexto.ronda}|${mensaje.contexto.forma || ""}` : null;
       if (claveContexto !== estado.claveContexto) {
         estado.claveContexto = claveContexto;
         estado.votoRecibido = false;
@@ -223,7 +226,7 @@
   function programarReconectar() {
     if (!estado.peer || estado.temporizadorConexion || estado.conexion?.open) return;
     mostrarEstadoConexion("Conexión interrumpida. Reintentando...");
-    const demora = Math.min(1000 * (2 ** estado.intentos), 10000);
+    const demora = Math.min(1000 * 2 ** estado.intentos, 10000);
     estado.intentos++;
     estado.temporizadorConexion = window.setTimeout(() => {
       estado.temporizadorConexion = 0;
@@ -433,6 +436,7 @@
   elementos.enviar.addEventListener("click", enviarVoto);
   document.getElementById("btnJuezConectar").addEventListener("click", conectar);
   document.getElementById("btnJuezDesconectar").addEventListener("click", desconectar);
+  window.addEventListener("pagehide", desconectar);
   window.addEventListener("online", () => {
     reconectarSenalizacion();
     programarReconectar();
