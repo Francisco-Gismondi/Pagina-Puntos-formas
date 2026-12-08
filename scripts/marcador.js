@@ -64,6 +64,7 @@
 
     const lista = document.createElement("div");
     lista.className = "notas-tv-lista";
+    if (datos.notas.length === 3) lista.classList.add("notas-tv-lista-tres-jueces");
     datos.notas.forEach((dato, indice) => {
       const juez = Number(dato?.juez) || indice + 1;
       const nota = Number.isInteger(dato?.nota) && dato.nota >= 0 && dato.nota <= 100

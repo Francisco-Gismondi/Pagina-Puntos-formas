@@ -284,7 +284,7 @@
     }
 
     window.appTorneo.procesarNotas(contextoRevelado.id, contextoRevelado.ronda);
-    const notasTV = [1, 2, 3, 4, 5].map((juez) => {
+    const notasTV = window.appTorneo.obtenerJuecesActivos().map((juez) => {
       const valor = document.getElementById(`j${juez}_${contextoRevelado.id}_${contextoRevelado.ronda}`)?.value.trim();
       return { juez, nota: valor === "" || valor === undefined ? null : Number(valor) };
     });

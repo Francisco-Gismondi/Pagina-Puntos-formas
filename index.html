@@ -45,9 +45,7 @@
 
       <main class="contenido-principal">
         <section class="contenedor" aria-label="Planilla de torneo">
-          <!-- NUEVO -->
           <div class="controles-superiores ocultar-en-pdf top-panel">
-            <!-- NUEVO -->
             <div class="top-action-row">
               <div class="grupo-botones grupo-botones-principales top-primary-actions">
                 <button id="btnAgregarCompetidor" class="btn-agregar"><i class="fas fa-user-plus"></i> Agregar Competidor</button>
@@ -65,7 +63,6 @@
                 <button id="btnReiniciarPlanilla" class="btn-reiniciar top-reset-button"><i class="fas fa-sync-alt"></i> Reiniciar Plantilla</button>
               </div>
             </div>
-            <!-- NUEVO -->
             <div class="top-live-row">
               <div class="cronometro-widget top-clock" aria-label="Controles del cronómetro">
                 <span id="formaCronometro" class="forma-cronometro" aria-live="polite">Sin forma</span>
@@ -83,7 +80,6 @@
                   <i class="fas fa-tv"></i>
                 </button>
               </div>
-              <!-- NUEVO -->
               <details class="top-remote-panel top-remote-disclosure">
                 <summary class="top-remote-summary">
                   <strong>Jueces remotos</strong>
@@ -125,7 +121,6 @@
                     <p id="redFormaActiva" class="forma-activa-jueces" aria-live="polite">Forma activa: —</p>
                     <button id="btnHabilitarVotacion" type="button" aria-pressed="false" disabled>Habilitar Votación</button>
                     <button id="btnRevelarNotas" type="button" disabled>Revelar Notas</button>
-                    <!-- NUEVO -->
                     <p class="top-remote-help">Disponible cuando todos los jueces conectados hayan puntuado</p>
                   </div>
                 </section>
@@ -185,8 +180,8 @@
                     <th>Juez 1</th>
                     <th>Juez 2</th>
                     <th>Juez 3</th>
-                    <th>Juez 4</th>
-                    <th>Juez 5</th>
+                    <th class="columna-juez-4">Juez 4</th>
+                    <th class="columna-juez-5">Juez 5</th>
                     <th>SubTotal</th>
                     <th>Total base</th>
                   </tr>
@@ -245,6 +240,11 @@
           <input type="checkbox" id="switchDistintasFormas" />
           <span class="slider"></span>
           <span class="switch-label">Distintas formas por competidor</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="switchTresJueces" />
+          <span class="slider"></span>
+          <span class="switch-label">Operar con 3 jueces</span>
         </label>
       </aside>
     </div>

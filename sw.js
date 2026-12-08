@@ -1,4 +1,4 @@
-const VERSION = "v24";
+const VERSION = "v27";
 const CACHE_NAME = `torneo-tkd-${VERSION}`;
 const LIBRARY_CACHE_NAME = "torneo-tkd-libraries-v1";
 

@@ -8,6 +8,36 @@
     let contadorCompetidores = 0;
     let restaurando = false;
 
+    function usarTresJueces() {
+      return document.getElementById("switchTresJueces")?.checked === true;
+    }
+
+    function obtenerJuecesActivos() {
+      return usarTresJueces() ? [1, 2, 3] : [1, 2, 3, 4, 5];
+    }
+
+    function actualizarColumnasJueces() {
+      const tresJueces = usarTresJueces();
+      const raiz = document.documentElement;
+
+      if (tresJueces) raiz.setAttribute("data-modo-tres-jueces", "true");
+      else raiz.removeAttribute("data-modo-tres-jueces");
+
+      for (let id = 1; id <= contadorCompetidores; id++) {
+        for (let ronda = 1; ronda <= 3; ronda++) {
+          for (const juez of [4, 5]) {
+            const input = document.getElementById(`j${juez}_${id}_${ronda}`);
+            if (input) input.disabled = tresJueces;
+          }
+        }
+      }
+    }
+
+    function aplicarModoTresJueces() {
+      actualizarColumnasJueces();
+      recalcularNotas();
+    }
+
     function guardarCacheSeguro() {
       if (!restaurando) guardarCache(contadorCompetidores);
     }
@@ -43,12 +73,16 @@
 
     function procesarNotas(id, ronda) {
       const notasObj = [];
+      const tresJueces = usarTresJueces();
+      const juecesActivos = obtenerJuecesActivos();
 
-      for (let j = 1; j <= 5; j++) {
-        const input = document.getElementById(`j${j}_${id}_${ronda}`);
+      for (let juez = 1; juez <= 5; juez++) {
+        document.getElementById(`j${juez}_${id}_${ronda}`)?.classList.remove("juez-descartado");
+      }
+
+      for (const juez of juecesActivos) {
+        const input = document.getElementById(`j${juez}_${id}_${ronda}`);
         if (!input) continue;
-
-        input.classList.remove("juez-descartado");
 
         if (input.value.trim() !== "") {
           if (!/^-?\d+$/.test(input.value.trim())) {
@@ -80,7 +114,7 @@
       let subtotal = 0;
 
       if (notasObj.length > 0) {
-        if (notasObj.length >= 3) {
+        if (!tresJueces && notasObj.length >= 3) {
           let indexMax = 0;
           for (let i = 1; i < notasObj.length; i++) {
             if (notasObj[i].valor > notasObj[indexMax].valor) indexMax = i;
@@ -115,6 +149,15 @@
       if (subtotalEl) subtotalEl.innerText = subtotal.toFixed(0);
 
       actualizarTotal(id);
+    }
+
+    function recalcularNotas() {
+      for (let id = 1; id <= contadorCompetidores; id++) {
+        if (!document.getElementById(`nombre_${id}`)) continue;
+        for (let ronda = 1; ronda <= 3; ronda++) {
+          procesarNotas(id, ronda);
+        }
+      }
     }
 
     function actualizarTotal(id) {
@@ -172,8 +215,8 @@
           <td><input type="number" min="0" max="100" step="1" aria-label="Juez 1, primera forma, competidor ${id}" id="j1_${id}_1"></td>
           <td><input type="number" min="0" max="100" step="1" aria-label="Juez 2, primera forma, competidor ${id}" id="j2_${id}_1"></td>
           <td><input type="number" min="0" max="100" step="1" aria-label="Juez 3, primera forma, competidor ${id}" id="j3_${id}_1"></td>
-          <td><input type="number" min="0" max="100" step="1" aria-label="Juez 4, primera forma, competidor ${id}" id="j4_${id}_1"></td>
-          <td><input type="number" min="0" max="100" step="1" aria-label="Juez 5, primera forma, competidor ${id}" id="j5_${id}_1"></td>
+          <td class="columna-juez-4"><input type="number" min="0" max="100" step="1" aria-label="Juez 4, primera forma, competidor ${id}" id="j4_${id}_1"></td>
+          <td class="columna-juez-5"><input type="number" min="0" max="100" step="1" aria-label="Juez 5, primera forma, competidor ${id}" id="j5_${id}_1"></td>
           <td id="subtotal_${id}_1" style="font-weight: bold;">0</td>
           <td rowspan="2" id="total_${id}" style="vertical-align: middle; font-size: 1.5em; font-weight: bold;">0</td>
         </tr>
@@ -184,8 +227,8 @@
           <td><input type="number" min="0" max="100" step="1" aria-label="Juez 1, segunda forma, competidor ${id}" id="j1_${id}_2"></td>
           <td><input type="number" min="0" max="100" step="1" aria-label="Juez 2, segunda forma, competidor ${id}" id="j2_${id}_2"></td>
           <td><input type="number" min="0" max="100" step="1" aria-label="Juez 3, segunda forma, competidor ${id}" id="j3_${id}_2"></td>
-          <td><input type="number" min="0" max="100" step="1" aria-label="Juez 4, segunda forma, competidor ${id}" id="j4_${id}_2"></td>
-          <td><input type="number" min="0" max="100" step="1" aria-label="Juez 5, segunda forma, competidor ${id}" id="j5_${id}_2"></td>
+          <td class="columna-juez-4"><input type="number" min="0" max="100" step="1" aria-label="Juez 4, segunda forma, competidor ${id}" id="j4_${id}_2"></td>
+          <td class="columna-juez-5"><input type="number" min="0" max="100" step="1" aria-label="Juez 5, segunda forma, competidor ${id}" id="j5_${id}_2"></td>
           <td id="subtotal_${id}_2" style="font-weight: bold;">0</td>
         </tr>
         <tr class="fila-desempate" id="fila_3_${id}" style="display: none;">
@@ -195,8 +238,8 @@
           <td><input type="number" min="0" max="100" step="1" aria-label="Juez 1, desempate, competidor ${id}" id="j1_${id}_3"></td>
           <td><input type="number" min="0" max="100" step="1" aria-label="Juez 2, desempate, competidor ${id}" id="j2_${id}_3"></td>
           <td><input type="number" min="0" max="100" step="1" aria-label="Juez 3, desempate, competidor ${id}" id="j3_${id}_3"></td>
-          <td><input type="number" min="0" max="100" step="1" aria-label="Juez 4, desempate, competidor ${id}" id="j4_${id}_3"></td>
-          <td><input type="number" min="0" max="100" step="1" aria-label="Juez 5, desempate, competidor ${id}" id="j5_${id}_3"></td>
+          <td class="columna-juez-4"><input type="number" min="0" max="100" step="1" aria-label="Juez 4, desempate, competidor ${id}" id="j4_${id}_3"></td>
+          <td class="columna-juez-5"><input type="number" min="0" max="100" step="1" aria-label="Juez 5, desempate, competidor ${id}" id="j5_${id}_3"></td>
           <td id="subtotal_${id}_3" style="font-weight: bold;">0</td>
         </tr>
       `;
@@ -305,6 +348,7 @@
       }
 
       actualizarBotonesEliminar();
+      actualizarColumnasJueces();
     }
 
     function toggleDesempate(id, forceShow = false) {
@@ -547,8 +591,9 @@
         const sub2 = parseFloat(document.getElementById(`subtotal_${i}_2`)?.innerText) || 0;
         const desempate = parseFloat(document.getElementById(`subtotal_${i}_3`)?.innerText) || 0;
         const base = sub1 + sub2;
+        const juecesActivos = obtenerJuecesActivos();
         const notasBaseCompletas = [1, 2].every((ronda) =>
-          [1, 2, 3, 4, 5].every((juez) => document.getElementById(`j${juez}_${i}_${ronda}`)?.value.trim() !== ""),
+          juecesActivos.every((juez) => document.getElementById(`j${juez}_${i}_${ronda}`)?.value.trim() !== ""),
         );
 
         if (notasBaseCompletas) {
@@ -751,13 +796,14 @@
           const puntajeDesempate = desempateActivo
             ? Number(document.getElementById(`subtotal_${i}_3`)?.innerText) || 0
             : 0;
+          const juecesActivos = obtenerJuecesActivos();
           const rondasBaseCompletas = [1, 2].every((ronda) =>
-            [1, 2, 3, 4, 5].every((juez) => {
+            juecesActivos.every((juez) => {
               const valor = document.getElementById(`j${juez}_${i}_${ronda}`)?.value.trim() || "";
               return valor !== "" && Number.isFinite(Number(valor));
             }),
           );
-          const rondaDesempateCompleta = !desempateActivo || [1, 2, 3, 4, 5].every((juez) => {
+          const rondaDesempateCompleta = !desempateActivo || juecesActivos.every((juez) => {
             const valor = document.getElementById(`j${juez}_${i}_3`)?.value.trim() || "";
             return valor !== "" && Number.isFinite(Number(valor));
           });
@@ -779,6 +825,7 @@
             const tiempo = document.getElementById(`tiempo_${i}_${ronda}`).innerText;
             const subtotal = Number(document.getElementById(`subtotal_${i}_${ronda}`).innerText) || 0;
             const notas = [1, 2, 3, 4, 5].map((juez) => {
+              if (!juecesActivos.includes(juez)) return "";
               const valor = document.getElementById(`j${juez}_${i}_${ronda}`).value.trim();
               return valor === "" ? "" : Number(valor);
             });
@@ -962,6 +1009,9 @@
       eliminarCompetidor,
       actualizarTiempo,
       procesarNotas,
+      recalcularNotas,
+      aplicarModoTresJueces,
+      obtenerJuecesActivos,
       actualizarTotal,
       listarCompetidores,
       sortearYAsignar,
@@ -977,6 +1027,7 @@
   })();
 
   window.appTorneo = appTorneo;
+  appTorneo.aplicarModoTresJueces();
 })();
 
 window.onload = function () {

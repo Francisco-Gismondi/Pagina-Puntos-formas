@@ -520,6 +520,11 @@
     opacity: 0.8;
   }
 
+  :root[data-modo-tres-jueces="true"] #tablaCompetidores .columna-juez-4,
+  :root[data-modo-tres-jueces="true"] #tablaCompetidores .columna-juez-5 {
+    display: none;
+  }
+
   .alerta-empate {
     font-size: var(--tamano-texto-xs);
     color: var(--color-peligro);
@@ -1037,6 +1042,11 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: clamp(4px, 1vw, 12px);
     width: 100%;
+  }
+
+  .notas-tv-lista-tres-jueces {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 900px);
   }
 
   .nota-tv {
@@ -2149,18 +2159,10 @@
     }
   }
 
-  /* ==========================================================================
-     TOP PANEL · layout (reemplaza el bloque anterior)
-     Solo estructura y espaciado. No se modifica la paleta de colores.
-     Está en la capa "responsive" (la más fuerte) para ganarle a las reglas
-     viejas de .cronometro-widget / .grupo-botones.
-     ========================================================================== */
   .top-panel {
     --top-live-height: 60px;
 
     display: grid;
-    /* Causa del bug: .controles-superiores trae justify-content: space-between,
-       y eso hacía que la columna del grid se encogiera al ancho del contenido. */
     grid-template-columns: minmax(0, 1fr);
     justify-content: stretch;
     align-content: start;
@@ -2181,7 +2183,7 @@
 
   .top-panel .top-primary-actions {
     display: flex;
-    flex-direction: row; /* anula .grupo-botones { flex-direction: column } de tablet */
+    flex-direction: row;
     flex: 0 1 auto;
     flex-wrap: wrap;
     align-items: center;
@@ -2198,7 +2200,6 @@
     margin-left: auto;
   }
 
-  /* Botones de la barra: misma altura, misma tipografía */
   .top-panel .top-primary-actions > button,
   .top-panel .top-secondary-actions > button,
   .top-panel .top-more-summary {
@@ -2234,7 +2235,6 @@
     color: #000;
   }
 
-  /* Podio: amarillo sólido en claro (el contorno amarillo sobre blanco no se lee) */
   .top-panel .top-primary-actions .btn-podio {
     border-color: var(--color-advertencia);
     background: var(--color-advertencia);
@@ -2247,7 +2247,6 @@
     border-color: #e0a800;
   }
 
-  /* Menú "Más acciones" */
   .top-panel .top-more-actions {
     position: relative;
   }
@@ -2296,7 +2295,6 @@
     margin: 0;
   }
 
-  /* Reiniciar: discreto (contorno rojo), separado del resto */
   .top-panel .top-reset-button {
     border: 1px solid var(--color-peligro);
     background: transparent;
@@ -2308,7 +2306,6 @@
     background: #fce8e6;
   }
 
-  /* Fila 2 · zona en vivo: cronómetro (fluido) + jueces remotos (columna fija) */
   .top-panel .top-live-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
@@ -2316,7 +2313,6 @@
     gap: 16px;
   }
 
-  /* Cronómetro en una sola fila: tiempo | forma activa | ▶ ⏸ ■ 📺 */
   .top-panel .top-clock {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -2366,10 +2362,21 @@
     color: #fff;
   }
 
-  .top-panel .top-clock .btn-cronometro-play { grid-column: 3; color: #000; }
-  .top-panel .top-clock .btn-cronometro-pausa { grid-column: 4; color: #212529; }
-  .top-panel .top-clock .btn-cronometro-reset { grid-column: 5; }
-  .top-panel .top-clock .btn-cronometro-tv { grid-column: 6; color: #000; }
+  .top-panel .top-clock .btn-cronometro-play {
+    grid-column: 3;
+    color: #000;
+  }
+  .top-panel .top-clock .btn-cronometro-pausa {
+    grid-column: 4;
+    color: #212529;
+  }
+  .top-panel .top-clock .btn-cronometro-reset {
+    grid-column: 5;
+  }
+  .top-panel .top-clock .btn-cronometro-tv {
+    grid-column: 6;
+    color: #000;
+  }
 
   .top-panel .top-clock .estado-monitor {
     grid-row: 2;
@@ -2377,7 +2384,6 @@
     text-align: left;
   }
 
-  /* Jueces remotos: desplegable que flota sobre la tabla (no empuja el contenido) */
   .top-panel .top-remote-panel {
     position: relative;
     min-width: 0;
@@ -2430,7 +2436,6 @@
     justify-content: flex-end;
   }
 
-  /* Sala: el código ocupa su propia línea y se ve completo; los botones van debajo */
   .top-panel .top-remote-panel .panel-jueces-sala {
     flex-wrap: wrap;
     gap: 8px;
@@ -2462,7 +2467,6 @@
     font-size: 0.75rem;
   }
 
-  /* Tema oscuro (mismos colores que ya tenías) */
   :root[data-theme="dark"] .top-panel .top-primary-actions .btn-podio {
     background: transparent;
     border-color: var(--color-advertencia);
@@ -2485,17 +2489,8 @@
     color: #bdc1c6;
   }
 
-  /* El panel fijo ocupa mucho alto: solo queda "pegado" en pantallas grandes */
-  @media (max-height: 800px) {
-    .top-panel {
-      position: static;
-    }
-  }
-
-  /* === TOP PANEL RESPONSIVE · tablet (hasta 1024px) === */
   @media (max-width: 1024px) {
     .top-panel {
-      position: static;
       gap: 12px;
     }
 
@@ -2519,12 +2514,10 @@
     }
 
     .top-panel .top-clock .btn-cronometro-tv {
-      display: inline-flex; /* en tablet el botón de TV sí se muestra */
+      display: inline-flex;
     }
   }
 
-  /* === TOP PANEL RESPONSIVE · celular (hasta 767px) ===
-     Se ocultan Jueces remotos y el botón de TV. */
   @media (max-width: 767px) {
     .top-panel {
       gap: 10px;
@@ -2562,9 +2555,8 @@
       text-align: center;
     }
 
-    /* Agregar Competidor y Calcular Podio: flotantes abajo a la derecha */
     .top-panel .top-primary-actions {
-      display: contents; /* el contenedor no ocupa espacio en el panel */
+      display: contents;
     }
 
     .top-panel .top-primary-actions .btn-agregar,
@@ -2588,7 +2580,6 @@
       bottom: calc(76px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Flotando sobre la tabla necesita fondo sólido también en modo oscuro */
     :root[data-theme="dark"] .top-panel .top-primary-actions .btn-podio {
       background: var(--color-advertencia);
       color: #212529;
@@ -2608,7 +2599,6 @@
       left: 0;
     }
 
-    /* Cronómetro apilado: tiempo / forma / botones a todo el ancho */
     .top-panel .top-clock {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-auto-columns: auto;
@@ -2639,9 +2629,15 @@
       min-height: 48px;
     }
 
-    .top-panel .top-clock .btn-cronometro-play { grid-column: 1; }
-    .top-panel .top-clock .btn-cronometro-pausa { grid-column: 2; }
-    .top-panel .top-clock .btn-cronometro-reset { grid-column: 3; }
+    .top-panel .top-clock .btn-cronometro-play {
+      grid-column: 1;
+    }
+    .top-panel .top-clock .btn-cronometro-pausa {
+      grid-column: 2;
+    }
+    .top-panel .top-clock .btn-cronometro-reset {
+      grid-column: 3;
+    }
 
     .top-panel .top-clock .estado-monitor {
       grid-row: 4;

@@ -83,6 +83,27 @@
 })();
 
 (function () {
+  const CLAVE = "torneo-tres-jueces";
+  const interruptor = document.getElementById("switchTresJueces");
+
+  if (!interruptor) return;
+
+  try {
+    interruptor.checked = localStorage.getItem(CLAVE) === "true";
+  } catch (error) {
+    interruptor.checked = false;
+  }
+
+  interruptor.addEventListener("change", () => {
+    try {
+      localStorage.setItem(CLAVE, String(interruptor.checked));
+    } catch (error) {}
+
+    window.appTorneo?.aplicarModoTresJueces();
+  });
+})();
+
+(function () {
   const CLAVE = "torneo-tema";
   const raiz = document.documentElement;
   const interruptor = document.getElementById("miSwitch");
